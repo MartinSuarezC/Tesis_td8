@@ -197,24 +197,28 @@ class Amarra:
         return True
 
 
-    def agregar_barco(self,barco):
-        tiempos = self.calcular_entrada(barco)
+    def agregar_barco(self, barco, pos=None):
+
+        if pos is None:
+            pos = len(self.barcos)
+
+        tiempos = self.calcular_entrada(barco, pos)
 
         if tiempos is None:
             return False
-        info_barco = [
-            barco.ID,
-            tiempos[0]-self.tiempo_total,
-            tiempos[1],
-            self.tiempo_total
-            ]
-        self.barcos.append(barco)
-        self.tiempo_barco.append(info_barco)
-        self.tiempo_total = tiempos[0]
-        self.tiempo_desperdiciado += tiempos[1]
+
+        tiempo_total, tiempo_desperdiciado, tiempo_barco = tiempos
+
+        self.barcos.insert(pos, barco)
+
+        self.tiempo_total = tiempo_total
+        self.tiempo_desperdiciado = tiempo_desperdiciado
+        self.tiempo_barco = tiempo_barco
+
+        return True
     
 
-
+    
 class Marea:
 
     def __init__(self,id,inicio,fin):
@@ -225,9 +229,179 @@ class Marea:
 
 class Puerto:
 
-    def __init__(self,amarras):
-        self.amarras_objetivo = amarras
-        self.amarras = list()
+    def __init__(self, cantidad_amarras, barcos, mareas):
+
         self.mareas = list()
-        self.amarra_de_menor_coste = 0
-        self.amarra_de_mayor_coste = 0
+        self.amarras = list()
+        self.barcos = list()
+
+        self.amarra_de_menor_coste = (None, None)
+        self.amarra_de_mayor_coste = (None, None)
+        
+        self.cantidad_barcos_colocados = 0
+        self.cantidad_barcos_no_colocados = 0
+        
+        self.settear_mareas(mareas)
+        self.settear_amarras(cantidad_amarras)
+        self.settear_barcos(barcos)
+
+
+    def settear_mareas(self, mareas):
+
+        self.mareas = list()
+
+        for id_marea, inicio, fin in mareas:
+            marea = Marea(id_marea, inicio, fin)
+            self.mareas.append(marea)
+
+    def settear_amarras(self, cantidad_amarras):
+
+        self.amarras = list()
+
+        for i in range(cantidad_amarras):
+            amarra = Amarra(i + 1, self.mareas)
+            self.amarras.append(amarra)
+        self.actualizar_costes_amarras()
+
+    def settear_barcos(self, barcos):
+
+        self.barcos = list()
+
+        for id_barco, tiempo_servicio in barcos:
+            barco = Barco(id_barco, tiempo_servicio)
+            self.barcos.append(barco)
+
+        self.cantidad_barcos_colocados = 0
+        self.cantidad_barcos_no_colocados = len(self.barcos)
+
+    def actualizar_costes_amarras(self):
+
+        if len(self.amarras) == 0:
+            self.amarra_de_menor_coste = (None, None)
+            self.amarra_de_mayor_coste = (None, None)
+            return
+
+        menor_tiempo_total = self.amarras[0]
+        menor_tiempo_desperdiciado = self.amarras[0]
+
+        mayor_tiempo_total = self.amarras[0]
+        mayor_tiempo_desperdiciado = self.amarras[0]
+
+        for amarra in self.amarras:
+
+            if amarra.tiempo_total < menor_tiempo_total.tiempo_total:
+                menor_tiempo_total = amarra
+
+            if amarra.tiempo_desperdiciado < menor_tiempo_desperdiciado.tiempo_desperdiciado:
+                menor_tiempo_desperdiciado = amarra
+
+            if amarra.tiempo_total > mayor_tiempo_total.tiempo_total:
+                mayor_tiempo_total = amarra
+
+            if amarra.tiempo_desperdiciado > mayor_tiempo_desperdiciado.tiempo_desperdiciado:
+                mayor_tiempo_desperdiciado = amarra
+
+        self.amarra_de_menor_coste = (
+            menor_tiempo_total,
+            menor_tiempo_desperdiciado
+        )
+
+        self.amarra_de_mayor_coste = (
+            mayor_tiempo_total,
+            mayor_tiempo_desperdiciado
+        )
+
+    def agregar_amarra(self):
+
+        id = len(self.amarras) + 1
+
+        nueva_amarra = Amarra(id, self.mareas)
+
+        self.amarras.append(nueva_amarra)
+
+        self.actualizar_costes_amarras()
+    
+    def borrar_amarra(self, amarra):
+
+        if amarra not in self.amarras:
+            return None
+
+        barcos = amarra.barcos.copy()
+
+        self.amarras.remove(amarra)
+
+        # Actualizo los IDs para que vayan de 1 a cantidad de amarras
+        for i in range(len(self.amarras)):
+            self.amarras[i].ID = i + 1
+
+        # Actualizo cantidad de barcos colocados
+        self.cantidad_barcos_colocados = 0
+
+        for a in self.amarras:
+            self.cantidad_barcos_colocados += len(a.barcos)
+
+        # Los que no están en ninguna amarra son los no colocados
+        self.cantidad_barcos_no_colocados = (
+            len(self.barcos) - self.cantidad_barcos_colocados
+        )
+        self.actualizar_costes_amarras()
+
+        return barcos
+    
+    def consulta_agregar_barco(self, amarra, barco, pos=None):
+
+        if amarra not in self.amarras:
+            return None
+
+        resultado = amarra.calcular_entrada(barco, pos)
+
+        if resultado is None:
+            return None
+
+        tiempo_total, tiempo_desperdiciado, _ = resultado
+
+        return tiempo_total, tiempo_desperdiciado
+    
+    def consulta_borrar_barco(self, amarra, barco):
+
+        if amarra not in self.amarras:
+            return None
+
+        resultado = amarra.calcular_salida(barco)
+
+        if resultado is None:
+            return None
+
+        _, tiempo_total, tiempo_desperdiciado, _ = resultado
+
+        return tiempo_total, tiempo_desperdiciado
+    
+    def agregar_barco(self, amarra, barco, pos=None):
+
+        if amarra not in self.amarras:
+            return False
+
+        if not amarra.agregar_barco(barco, pos):
+            return False
+
+        self.cantidad_barcos_colocados += 1
+        self.cantidad_barcos_no_colocados -= 1
+
+        self.actualizar_costes_amarras()
+
+        return True
+    
+    def borrar_barco(self, amarra, barco):
+
+        if amarra not in self.amarras:
+            return False
+    
+        if not amarra.borrar_barco(barco):
+            return False
+    
+        self.cantidad_barcos_colocados -= 1
+        self.cantidad_barcos_no_colocados += 1
+    
+        self.actualizar_costes_amarras()
+    
+        return True
