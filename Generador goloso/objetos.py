@@ -405,3 +405,45 @@ class Puerto:
         self.actualizar_costes_amarras()
     
         return True
+
+    def __str__(self):
+    
+        res = ""
+    
+        res += "========== PUERTO ==========\n"
+        res += f"Cantidad de amarras: {len(self.amarras)}\n"
+        res += f"Barcos colocados: {self.cantidad_barcos_colocados}\n"
+        res += f"Barcos no colocados: {self.cantidad_barcos_no_colocados}\n"
+        res += "\n"
+    
+        for amarra in self.amarras:
+        
+            res += f"--- Amarra {amarra.ID} ---\n"
+            res += f"Tiempo total: {amarra.tiempo_total}\n"
+            res += f"Tiempo desperdiciado: {amarra.tiempo_desperdiciado}\n"
+    
+            if len(amarra.barcos) == 0:
+                res += "Barcos: vacía\n"
+    
+            else:
+                res += "Barcos:\n"
+    
+                for info in amarra.tiempo_barco:
+                
+                    id_barco = info[0]
+                    tiempo_en_amarra = info[1]
+                    tiempo_desperdiciado = info[2]
+                    hora_entrada = info[3]
+                    hora_salida = hora_entrada + tiempo_en_amarra
+    
+                    res += (
+                        f"  Barco {id_barco} | "
+                        f"Entrada: {hora_entrada} | "
+                        f"Salida: {hora_salida} | "
+                        f"Tiempo en amarra: {tiempo_en_amarra} | "
+                        f"Desperdicio: {tiempo_desperdiciado}\n"
+                    )
+    
+            res += "\n"
+    
+        return res
