@@ -4,6 +4,7 @@ from objetos import Puerto
 def constructor_reduccion_amarras(barcos, mareas, amarras):
 
     cantidad_amarras_objetivo = amarras
+    """
     mareas_2 = mareas.copy()
 
     desplazamiento = mareas[-1][2]
@@ -16,12 +17,12 @@ def constructor_reduccion_amarras(barcos, mareas, amarras):
                 inicio + desplazamiento,
                 fin + desplazamiento
             )
-        )
+        )"""
     # Creo inicialmente una amarra por cada barco
     puerto = Puerto(
         len(barcos),
         barcos,
-        mareas_2
+        mareas
     )
 
     # Como hay una amarra por barco, asigno directamente

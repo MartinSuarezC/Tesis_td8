@@ -1,4 +1,5 @@
 from constructor_reduccion_amarras import constructor_reduccion_amarras
+from visualizacion import visualizacion
 
 def leer_datos(archivo_barcos="ships.dat", archivo_mareas="tides.dat"):
 
@@ -46,4 +47,5 @@ if __name__ == "__main__":
     )
 
     # Muestro el resultado
-    print(puerto)
+    visualizacion(puerto)
+    print(barcos)
