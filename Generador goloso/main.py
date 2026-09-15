@@ -1,5 +1,6 @@
 from constructor_reduccion_amarras import constructor_reduccion_amarras
 from visualizacion import visualizacion
+from busqueda_local import busqueda_local
 
 def leer_datos(archivo_barcos="ships.dat", archivo_mareas="tides.dat"):
 
@@ -45,6 +46,8 @@ if __name__ == "__main__":
         mareas,
         cant_amarras
     )
+
+    #puerto = busqueda_local(puerto)
 
     # Muestro el resultado
     visualizacion(puerto)

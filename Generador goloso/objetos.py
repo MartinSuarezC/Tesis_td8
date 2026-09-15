@@ -406,6 +406,85 @@ class Puerto:
     
         return True
 
+    def consulta_relocate(
+        self,
+        amarra_origen,
+        barco,
+        amarra_destino,
+        pos
+    ):
+
+        # Las amarras tienen que pertenecer al puerto
+        if (
+            amarra_origen not in self.amarras
+            or amarra_destino not in self.amarras
+        ):
+            return None
+
+        # Relocate significa mover entre amarras distintas
+        if amarra_origen == amarra_destino:
+            return None
+        
+        # Simulo sacar el barco de la amarra origen
+
+        resultado_origen = self.consulta_borrar_barco(
+            amarra_origen,
+            barco
+        )
+
+        if resultado_origen is None:
+            return None
+
+        tiempo_origen, desperdicio_origen = resultado_origen
+
+        # Simulo insertarlo en la amarra destino
+
+        resultado_destino = self.consulta_agregar_barco(
+            amarra_destino,
+            barco,
+            pos
+        )
+
+        if resultado_destino is None:
+            return None
+
+        tiempo_destino, desperdicio_destino = resultado_destino
+
+        # Calculo como quedaria el puerto
+
+        tiempos = []
+        desperdicio_total = 0
+
+        for amarra in self.amarras:
+
+            if amarra == amarra_origen:
+
+                tiempos.append(tiempo_origen)
+                desperdicio_total += desperdicio_origen
+
+            elif amarra == amarra_destino:
+
+                tiempos.append(tiempo_destino)
+                desperdicio_total += desperdicio_destino
+
+            else:
+
+                tiempos.append(amarra.tiempo_total)
+                desperdicio_total += amarra.tiempo_desperdiciado
+
+        # Vector ordenado de mayor a menor
+        vector_tiempos = tuple(
+            sorted(tiempos, reverse=True)
+        )
+
+        tmax = vector_tiempos[0]
+
+        return (
+            tmax,
+            vector_tiempos,
+            desperdicio_total
+        )
+
     def __str__(self):
     
         res = ""
