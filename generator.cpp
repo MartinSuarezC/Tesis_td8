@@ -2,6 +2,10 @@
 #include <fstream>
 #include <cstdlib>
 
+
+// g++ generator.cpp -o generator
+// ./generator 5 20 15 5 123
+// cantidad de amarras, cantidad de barcos, cantidad de mareas, factor que determina la duración de las mareas, seed aleatoria
 using namespace std;
 
 int main(int argc, char* argv[])

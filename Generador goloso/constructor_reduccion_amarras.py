@@ -1,3 +1,5 @@
+from copy import deepcopy
+
 from objetos import Puerto
 
 
@@ -41,7 +43,7 @@ def constructor_reduccion_amarras(barcos, mareas, amarras):
 
     puerto.actualizar_costes_amarras()
 
-        # Voy reduciendo la cantidad de amarras
+    # Voy reduciendo la cantidad de amarras
     while len(puerto.amarras) > cantidad_amarras_objetivo:
     
         # Selecciono qué amarra borrar
@@ -54,74 +56,43 @@ def constructor_reduccion_amarras(barcos, mareas, amarras):
         barcos_a_reubicar = puerto.borrar_amarra(amarra_a_borrar)
     
         # Reubico los barcos
-        asignacion_de_barcos(puerto, barcos_a_reubicar)
+        if not asignacion_de_barcos(puerto, barcos_a_reubicar):
+            return None
     
     return puerto
 
 
 def seleccionar_amarra_a_borrar(puerto):
 
-    mejor_amarra = None
+    indice_mejor_amarra = None
     mejor_coste = None
 
-    for amarra in puerto.amarras:
+    for indice_amarra in range(len(puerto.amarras)):
 
-        coste_amarra = 0
-        se_puede_borrar = True
+        # Cada candidata se evalúa sobre una copia independiente del puerto.
+        puerto_simulado = deepcopy(puerto)
+        amarra_simulada = puerto_simulado.amarras[indice_amarra]
+        barcos_a_reubicar = puerto_simulado.borrar_amarra(amarra_simulada)
 
-        # Miro cuánto costaría reubicar cada barco de esta amarra
-        for barco in amarra.barcos:
-
-            mejor_desperdicio_barco = None
-
-            for otra_amarra in puerto.amarras:
-
-                # No puedo reubicarlo en la amarra que estoy evaluando borrar
-                if otra_amarra == amarra:
-                    continue
-
-                resultado = puerto.consulta_agregar_barco(
-                    otra_amarra,
-                    barco
-                )
-
-                # El barco no puede entrar en esta amarra
-                if resultado is None:
-                    continue
-
-                _, tiempo_desperdiciado_total = resultado
-
-                # Desperdicio nuevo provocado por meter este barco
-                desperdicio_barco = (
-                    tiempo_desperdiciado_total
-                    - otra_amarra.tiempo_desperdiciado
-                )
-
-                if (
-                    mejor_desperdicio_barco is None
-                    or desperdicio_barco < mejor_desperdicio_barco
-                ):
-                    mejor_desperdicio_barco = desperdicio_barco
-
-            # Si este barco no puede ir a ninguna otra amarra,
-            # esta amarra no puede ser eliminada
-            if mejor_desperdicio_barco is None:
-                se_puede_borrar = False
-                break
-
-            coste_amarra += mejor_desperdicio_barco
-
-        if not se_puede_borrar:
+        if not asignacion_de_barcos(puerto_simulado, barcos_a_reubicar):
             continue
+
+        coste_amarra = sum(
+            amarra.tiempo_desperdiciado
+            for amarra in puerto_simulado.amarras
+        )
 
         if (
             mejor_coste is None
             or coste_amarra < mejor_coste
         ):
             mejor_coste = coste_amarra
-            mejor_amarra = amarra
+            indice_mejor_amarra = indice_amarra
 
-    return mejor_amarra
+    if indice_mejor_amarra is None:
+        return None
+
+    return puerto.amarras[indice_mejor_amarra]
 
 
 def asignacion_de_barcos(puerto, barcos_a_reubicar):
@@ -132,31 +103,46 @@ def asignacion_de_barcos(puerto, barcos_a_reubicar):
 
         mejor_barco = None
         mejor_amarra = None
-        mejor_desperdicio = None
+        mejor_posicion = None
+        mayor_regret = None
 
         for barco in barcos_pendientes:
 
-            resultado = mejor_amarra_para_barco(puerto, barco)
+            alternativas = alternativas_para_barco(puerto, barco)
 
-            if resultado is None:
-                continue
+            # Agregar barcos no puede recuperar una alternativa inexistente.
+            if len(alternativas) == 0:
+                return False
 
-            amarra, tiempo_total, tiempo_desperdiciado = resultado
+            mejor_alternativa = alternativas[0]
+
+            if len(alternativas) == 1:
+                regret = float("inf")
+            else:
+                regret = (
+                    alternativas[1][3]
+                    - mejor_alternativa[3]
+                )
 
             if (
-                mejor_desperdicio is None
-                or tiempo_desperdiciado < mejor_desperdicio
+                mayor_regret is None
+                or regret > mayor_regret
             ):
                 mejor_barco = barco
-                mejor_amarra = amarra
-                mejor_desperdicio = tiempo_desperdiciado
+                mejor_amarra = mejor_alternativa[0]
+                mejor_posicion = mejor_alternativa[1]
+                mayor_regret = regret
 
         # Ningún barco pendiente puede ser colocado
         if mejor_barco is None:
             return False
 
         # Coloco realmente el barco elegido
-        if not puerto.agregar_barco(mejor_amarra, mejor_barco):
+        if not puerto.agregar_barco(
+            mejor_amarra,
+            mejor_barco,
+            mejor_posicion
+        ):
             return False
 
         barcos_pendientes.remove(mejor_barco)
@@ -166,35 +152,52 @@ def asignacion_de_barcos(puerto, barcos_a_reubicar):
 
 def mejor_amarra_para_barco(puerto, barco):
 
-    mejor_amarra = None
-    mejor_tiempo_total = None
-    mejor_desperdicio = None
+    alternativas = alternativas_para_barco(puerto, barco)
+
+    if len(alternativas) == 0:
+        return None
+
+    amarra, posicion, tiempo_total, desperdicio = alternativas[0]
+
+    return amarra, tiempo_total, desperdicio, posicion
+
+
+def alternativas_para_barco(puerto, barco):
+
+    alternativas = []
 
     for amarra in puerto.amarras:
 
-        resultado = puerto.consulta_agregar_barco(amarra, barco)
+        for posicion in range(len(amarra.barcos) + 1):
 
-        # El barco no puede entrar en esta amarra
-        if resultado is None:
-            continue
+            resultado = puerto.consulta_agregar_barco(
+                amarra,
+                barco,
+                posicion
+            )
 
-        tiempo_total, tiempo_desperdiciado_total = resultado
+            # El barco no puede entrar en esta posición.
+            if resultado is None:
+                continue
 
-        # Desperdicio provocado únicamente por el nuevo barco
-        desperdicio_barco = (
-            tiempo_desperdiciado_total
-            - amarra.tiempo_desperdiciado
-        )
+            tiempo_total, tiempo_desperdiciado_total = resultado
 
-        if (
-            mejor_desperdicio is None
-            or desperdicio_barco < mejor_desperdicio
-        ):
-            mejor_amarra = amarra
-            mejor_tiempo_total = tiempo_total
-            mejor_desperdicio = desperdicio_barco
+            # La inserción puede incluso reducir el desperdicio existente.
+            desperdicio_barco = (
+                tiempo_desperdiciado_total
+                - amarra.tiempo_desperdiciado
+            )
 
-    if mejor_amarra is None:
-        return None
+            alternativas.append(
+                (
+                    amarra,
+                    posicion,
+                    tiempo_total,
+                    desperdicio_barco
+                )
+            )
 
-    return mejor_amarra, mejor_tiempo_total, mejor_desperdicio
+    # sort es estable: los empates conservan el orden de amarras y posiciones.
+    alternativas.sort(key=lambda alternativa: alternativa[3])
+
+    return alternativas
