@@ -1,6 +1,5 @@
 __pycache__/
 *.pyc
-*.pyo
 .DS_Store
 
 ships.dat
