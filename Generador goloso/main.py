@@ -47,7 +47,7 @@ if __name__ == "__main__":
         cant_amarras
     )
 
-    #puerto = busqueda_local(puerto)
+    puerto = busqueda_local(puerto)
 
     # Muestro el resultado
     visualizacion(puerto)
