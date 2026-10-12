@@ -5,6 +5,7 @@ import math
 import re
 from collections import Counter
 from pathlib import Path
+from statistics import mean, pstdev
 
 
 CARPETA_SALIDA = Path(__file__).resolve().parent / "visualizacion"
@@ -31,6 +32,36 @@ def numero(valor, tipo=float):
         return None
 
 
+def formato_numero(valor):
+    numero_valor = numero(valor)
+    return "N/D" if numero_valor is None else f"{numero_valor:g}"
+
+
+def valor_metadato(filas, campo):
+    for fila in filas:
+        valor = fila.get(campo)
+        if valor not in (None, ""):
+            return valor
+    return None
+
+
+def titulo_desde_metadatos(filas):
+    """Construye el encabezado sólo con datos conservados por el pipeline."""
+
+    cota = valor_metadato(filas, "cota")
+    cota = "N/D" if cota is None else str(cota).capitalize()
+    cantidad_barcos = formato_numero(valor_metadato(filas, "cantidad_barcos"))
+    cantidad_amarras = formato_numero(valor_metadato(filas, "cantidad_amarras"))
+    factor = formato_numero(valor_metadato(filas, "factor"))
+    minimo = formato_numero(valor_metadato(filas, "duracion_barco_min"))
+    maximo = formato_numero(valor_metadato(filas, "duracion_barco_max"))
+    return (
+        f"Cota: {cota} | {cantidad_barcos} barcos | "
+        f"{cantidad_amarras} amarras | Factor: {factor} | "
+        f"Barcos: {minimo}–{maximo} h"
+    )
+
+
 def ruta_nueva(analisis):
     CARPETA_SALIDA.mkdir(parents=True, exist_ok=True)
     nombre = re.sub(r"^analizado_", "grafico_", analisis.stem)
@@ -40,17 +71,6 @@ def ruta_nueva(analisis):
         ruta = CARPETA_SALIDA / f"{nombre}_{contador}.png"
         contador += 1
     return ruta
-
-
-def titulo_desde_nombre(analisis, cantidad):
-    coincidencia = re.match(
-        r"analizado_(\d+)_(\d+)_(\d+)",
-        analisis.stem,
-    )
-    if not coincidencia:
-        return f"Resultados de {cantidad} pruebas"
-    amarras, barcos, pruebas = coincidencia.groups()
-    return f"Resultados: {amarras} amarras · {barcos} barcos · {pruebas} pruebas"
 
 
 def sin_datos(ax, mensaje):
@@ -68,35 +88,50 @@ def sin_datos(ax, mensaje):
 
 
 def preparar_datos(filas):
-    estados = Counter(fila["resultado"] for fila in filas)
-    datos = []
+    estados = Counter(fila.get("resultado", "NO_EVALUABLE") for fila in filas)
+    brechas = []
+    tiempos = []
     for fila in filas:
         seed = numero(fila.get("seed"), int)
-        diferencia = numero(fila.get("diferencia_horas"))
-        mareas = numero(fila.get("diferencia_cantidad_mareas"), int)
-        if seed is not None and diferencia is not None:
-            datos.append(
+        diferencia = numero(fila.get("brecha_horas"))
+        mareas = numero(fila.get("brecha_mareas"), int)
+        if (
+            fila.get("resultado") != "NO_EVALUABLE"
+            and seed is not None
+            and diferencia is not None
+        ):
+            brechas.append(
                 {
                     "seed": seed,
                     "diferencia": diferencia,
                     "mareas": mareas,
                 }
             )
-    return estados, datos
+
+        tiempo = numero(fila.get("tiempo_resolucion"))
+        if tiempo is not None and tiempo >= 0:
+            tiempos.append(tiempo)
+    return estados, brechas, tiempos
 
 
 def grafico_estados(ax, estados):
     orden = [estado for estado in COLORES if estados.get(estado, 0)]
     if not orden:
-        sin_datos(ax, "Sin estados para mostrar")
+        sin_datos(ax, "Sin resultados para mostrar")
         return
 
     valores = [estados[estado] for estado in orden]
+    total = sum(valores)
+
+    def porcentaje_y_cantidad(porcentaje):
+        cantidad = round(porcentaje * total / 100)
+        return f"{porcentaje:.1f}%\n({cantidad})"
+
     ax.pie(
         valores,
         labels=[ETIQUETAS[estado] for estado in orden],
         colors=[COLORES[estado] for estado in orden],
-        autopct=lambda porcentaje: f"{porcentaje:.1f}%",
+        autopct=porcentaje_y_cantidad,
         startangle=90,
         wedgeprops={"width": 0.48, "edgecolor": "white"},
         textprops={"fontsize": 10},
@@ -104,55 +139,56 @@ def grafico_estados(ax, estados):
     ax.text(
         0,
         0,
-        f"{sum(valores)}\nseeds",
+        f"{total}\ninstancias",
         ha="center",
         va="center",
         fontsize=15,
         fontweight="bold",
     )
-    ax.set_title("Resultado del criterio de optimalidad", fontweight="bold")
+    ax.set_title("Calidad de la solución", fontweight="bold")
 
 
-def grafico_horas(ax, datos):
-    diferencias = [fila["diferencia"] for fila in datos]
+def cantidad_bins(valores):
+    return min(20, max(1, math.ceil(math.sqrt(len(valores)))))
+
+
+def grafico_horas(ax, brechas):
+    diferencias = [fila["diferencia"] for fila in brechas]
+    ax.set_title("Diferencia horaria respecto de la cota", fontweight="bold")
     if not diferencias:
-        sin_datos(ax, "Sin diferencias horarias")
+        sin_datos(ax, "Sin brechas horarias evaluables")
         return
 
-    bins = min(20, max(5, round(math.sqrt(len(diferencias)))))
     ax.hist(
         diferencias,
-        bins=bins,
+        bins=cantidad_bins(diferencias),
         color="#3867d6",
         edgecolor="white",
         alpha=0.88,
     )
-    ax.axvline(
-        0,
-        color="#2e9d57",
-        linewidth=2,
-        label="Sin diferencia horaria",
+    promedio = mean(diferencias)
+    ax.axvline(promedio, color="#e28b2d", linestyle="--", linewidth=2)
+    ax.text(
+        0.98,
+        0.95,
+        f"Promedio: {promedio:.2f} h",
+        transform=ax.transAxes,
+        ha="right",
+        va="top",
+        fontsize=10,
+        color="#9a5d1e",
     )
-    promedio = sum(diferencias) / len(diferencias)
-    ax.axvline(
-        promedio,
-        color="#e28b2d",
-        linestyle="--",
-        linewidth=2,
-        label=f"Promedio: {promedio:.2f} h",
-    )
-    ax.legend(frameon=True, fontsize=9)
-    ax.set_xlabel("Horas entre la cota y el Tmax")
-    ax.set_ylabel("Cantidad de seeds")
-    ax.set_title("Distribución de la brecha en horas", fontweight="bold")
+    ax.set_xlabel("Tmax − cota ajustada (horas)")
+    ax.set_ylabel("Cantidad de instancias")
 
 
-def grafico_mareas(ax, datos):
+def grafico_mareas(ax, brechas):
     conteos = Counter(
-        fila["mareas"] for fila in datos if fila["mareas"] is not None
+        fila["mareas"] for fila in brechas if fila["mareas"] is not None
     )
+    ax.set_title("Diferencia en cantidad de mareas", fontweight="bold")
     if not conteos:
-        sin_datos(ax, "Sin diferencias entre mareas")
+        sin_datos(ax, "Sin brechas entre mareas evaluables")
         return
 
     distancias = sorted(conteos)
@@ -187,38 +223,56 @@ def grafico_mareas(ax, datos):
         fontsize=9,
     )
     ax.set_xticks(list(posiciones), etiquetas)
-    ax.set_ylabel("Cantidad de seeds")
-    ax.set_title("¿Cuántas mareas después terminó?", fontweight="bold")
+    ax.set_ylabel("Cantidad de instancias")
 
 
-def grafico_peores(ax, datos):
-    peores = sorted(
-        datos,
-        key=lambda fila: fila["diferencia"],
-        reverse=True,
-    )[:10]
-    peores.reverse()
-    if not peores:
-        sin_datos(ax, "Sin seeds evaluables")
+def formato_tiempo(segundos):
+    if segundos >= 60:
+        return f"{segundos / 60:.2f} min"
+    return f"{segundos:.2f} s"
+
+
+def grafico_tiempos(ax, tiempos):
+    ax.set_title("Tiempo de ejecución por instancia", fontweight="bold")
+    if not tiempos:
+        sin_datos(ax, "Sin tiempos de resolución disponibles")
         return
 
-    valores = [fila["diferencia"] for fila in peores]
-    barras = ax.barh(
-        [f"Seed {fila['seed']}" for fila in peores],
+    divisor = 60 if max(tiempos) >= 60 else 1
+    unidad = "minutos" if divisor == 60 else "segundos"
+    valores = [tiempo / divisor for tiempo in tiempos]
+    minimo = min(tiempos)
+    promedio = mean(tiempos)
+    maximo = max(tiempos)
+    dispersion = pstdev(tiempos)
+
+    ax.hist(
         valores,
-        color="#e28b2d",
-        height=0.68,
+        bins=cantidad_bins(valores),
+        color="#7a5af8",
+        edgecolor="white",
+        alpha=0.88,
     )
-    ax.bar_label(
-        barras,
-        labels=[f"{valor:.2f} h" for valor in valores],
-        padding=4,
+    ax.axvline(promedio / divisor, color="#344054", linestyle="--", linewidth=2)
+    ax.text(
+        0.98,
+        0.95,
+        "\n".join(
+            (
+                f"Mín.: {formato_tiempo(minimo)}",
+                f"Prom.: {formato_tiempo(promedio)}",
+                f"Máx.: {formato_tiempo(maximo)}",
+                f"Desv. estándar: {formato_tiempo(dispersion)}",
+            )
+        ),
+        transform=ax.transAxes,
+        ha="right",
+        va="top",
         fontsize=9,
+        color="#344054",
     )
-    ax.set_xlim(0, max(1, max(valores) * 1.18))
-    ax.set_xlabel("Horas por encima de la cota")
-    ax.grid(axis="y", visible=False)
-    ax.set_title("10 seeds con mayor diferencia", fontweight="bold")
+    ax.set_xlabel(f"Tiempo de resolución ({unidad})")
+    ax.set_ylabel("Cantidad de instancias")
 
 
 def visualizar_archivo(analisis, mostrar=False):
@@ -236,7 +290,7 @@ def visualizar_archivo(analisis, mostrar=False):
     if not filas:
         raise ValueError("El archivo analizado no contiene filas.")
 
-    estados, datos = preparar_datos(filas)
+    estados, brechas, tiempos = preparar_datos(filas)
     plt.style.use("seaborn-v0_8-whitegrid")
     figura, ejes = plt.subplots(2, 2, figsize=(15, 10))
     figura.patch.set_facecolor("#f8fafc")
@@ -244,26 +298,17 @@ def visualizar_archivo(analisis, mostrar=False):
         ax.set_facecolor("white")
 
     grafico_estados(ejes[0, 0], estados)
-    grafico_horas(ejes[0, 1], datos)
-    grafico_mareas(ejes[1, 0], datos)
-    grafico_peores(ejes[1, 1], datos)
+    grafico_horas(ejes[0, 1], brechas)
+    grafico_mareas(ejes[1, 0], brechas)
+    grafico_tiempos(ejes[1, 1], tiempos)
 
     figura.suptitle(
-        titulo_desde_nombre(analisis, len(filas)),
-        fontsize=18,
+        titulo_desde_metadatos(filas),
+        fontsize=16,
         fontweight="bold",
         y=0.98,
     )
-    figura.text(
-        0.5,
-        0.02,
-        "Óptimo garantizado cuando el Tmax termina en la misma marea "
-        "que la cota ideal.",
-        ha="center",
-        fontsize=10,
-        color="#475467",
-    )
-    figura.tight_layout(rect=(0, 0.045, 1, 0.95), h_pad=2.4, w_pad=2.0)
+    figura.tight_layout(rect=(0, 0, 1, 0.94), h_pad=2.4, w_pad=2.0)
 
     salida = ruta_nueva(analisis)
     figura.savefig(salida, dpi=180, bbox_inches="tight")

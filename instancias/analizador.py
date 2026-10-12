@@ -3,41 +3,79 @@
 import csv
 import json
 import re
-from pathlib import Path
+import sys
+from importlib import import_module
 from math import isclose
+from pathlib import Path
 
 
 CARPETA_SALIDA = Path(__file__).resolve().parent / "analisis"
+RAIZ_PROYECTO = Path(__file__).resolve().parent.parent
+TOLERANCIA = 1e-9
+METADATOS = [
+    "cantidad_barcos",
+    "cantidad_amarras",
+    "factor",
+    "duracion_barco_min",
+    "duracion_barco_max",
+    "tiempo_resolucion",
+]
+
+# Cambiar sólo esta línea para elegir la cota usada en el análisis.
+COTA_SELECCIONADA = "PACKING"
 
 COLUMNAS = [
     "seed",
     "resultado",
-    "promedio_tiempo_barcos_por_amarra",
-    "id_marea_promedio",
-    "intervalo_marea_promedio",
-    "tiempo_objetivo_segun_mareas",
-    "id_marea_fin_amarra_mayor",
-    "intervalo_marea_fin_amarra_mayor",
-    "tiempo_fin_amarra_mayor",
-    "diferencia_horas",
-    "diferencia_cantidad_mareas",
+    *METADATOS,
+    "cota",
+    "valor_cota_base",
+    "valor_cota_ajustado",
+    "id_marea_objetivo",
+    "intervalo_marea_objetivo",
+    "id_marea_tmax_solucion",
+    "intervalo_marea_tmax_solucion",
+    "tmax_solucion",
+    "brecha_horas",
+    "brecha_mareas",
     "observacion",
 ]
 
 
-def marea_objetivo(promedio, mareas):
-    """Primera marea que permite una salida desde el promedio ideal."""
+def calcular_cota_seleccionada(entrada):
+    """Calcula la cota configurada usando la interfaz común de cotas."""
+
+    if str(RAIZ_PROYECTO) not in sys.path:
+        sys.path.insert(0, str(RAIZ_PROYECTO))
+
+    modulos = {
+        "PROMEDIO": "cota_inferior.cota_promedio",
+        "PACKING": "cota_inferior.cota_paking",
+    }
+    try:
+        modulo = import_module(modulos[COTA_SELECCIONADA])
+    except KeyError as error:
+        opciones = ", ".join(sorted(modulos))
+        raise ValueError(
+            f"Cota desconocida: {COTA_SELECCIONADA}. Opciones: {opciones}."
+        ) from error
+
+    return modulo.calcular_cota(entrada)
+
+
+def ajustar_cota_a_mareas(valor_cota, mareas):
+    """Primera marea en la que podría finalizar un valor no menor a la cota."""
 
     for posicion, (id_marea, inicio, fin) in enumerate(
         sorted(mareas, key=lambda marea: marea[1])
     ):
-        if promedio <= fin:
+        if valor_cota <= fin:
             return {
                 "posicion": posicion,
                 "id": id_marea,
                 "inicio": inicio,
                 "fin": fin,
-                "tiempo": max(promedio, inicio),
+                "tiempo": max(valor_cota, inicio),
             }
     return None
 
@@ -48,7 +86,7 @@ def marea_del_tmax(tmax, mareas):
     for posicion, (id_marea, inicio, fin) in enumerate(
         sorted(mareas, key=lambda marea: marea[1])
     ):
-        if inicio <= tmax <= fin:
+        if inicio - TOLERANCIA <= tmax <= fin + TOLERANCIA:
             return {
                 "posicion": posicion,
                 "id": id_marea,
@@ -62,13 +100,21 @@ def intervalo(marea):
     return "" if marea is None else f"[{marea['inicio']}, {marea['fin']}]"
 
 
-def no_evaluable(seed, motivo):
+def metadatos_fila(fila):
+    """Conserva los parámetros y la métrica de tiempo del experimento."""
+
+    return {campo: fila.get(campo, "") for campo in METADATOS}
+
+
+def no_evaluable(seed, motivo, **valores):
     fila = {columna: "" for columna in COLUMNAS}
     fila.update(
         {
             "seed": seed,
             "resultado": "NO_EVALUABLE",
+            "cota": COTA_SELECCIONADA,
             "observacion": motivo,
+            **valores,
         }
     )
     return fila
@@ -76,55 +122,79 @@ def no_evaluable(seed, motivo):
 
 def analizar_fila(fila):
     seed = fila.get("seed", "")
+    metadatos = metadatos_fila(fila)
     if fila.get("estado") != "OK":
         return no_evaluable(
             seed,
             fila.get("error") or "La instancia no terminó correctamente.",
+            **metadatos,
         )
 
     try:
-        barcos = json.loads(fila["datos_barcos"])
+        entrada_cota = {
+            "barcos": json.loads(fila["datos_barcos"]),
+            "cantidad_amarras": int(fila["cantidad_amarras"]),
+        }
         mareas = json.loads(fila["datos_mareas"])
-        cantidad_amarras = int(fila["cantidad_amarras"])
         tmax = float(fila["tmax_completo"])
     except (KeyError, TypeError, ValueError, json.JSONDecodeError) as error:
-        return no_evaluable(seed, f"Datos inválidos: {error}")
+        return no_evaluable(seed, f"Datos inválidos: {error}", **metadatos)
 
-    if cantidad_amarras <= 0:
-        return no_evaluable(seed, "La cantidad de amarras no es positiva.")
+    try:
+        valor_base = calcular_cota_seleccionada(entrada_cota)
+    except Exception as error:
+        return no_evaluable(
+            seed,
+            f"No se pudo calcular la cota: {error}",
+            **metadatos,
+        )
+    if valor_base is None:
+        return no_evaluable(
+            seed,
+            "La cota seleccionada no quedó demostrada por el solver.",
+            **metadatos,
+        )
 
-    promedio = sum(float(barco[1]) for barco in barcos) / cantidad_amarras
-    objetivo = marea_objetivo(promedio, mareas)
+    objetivo = ajustar_cota_a_mareas(valor_base, mareas)
     marea_fin = marea_del_tmax(tmax, mareas)
     if objetivo is None or marea_fin is None:
-        return no_evaluable(seed, "No se pudo identificar una marea válida.")
+        return no_evaluable(
+            seed,
+            "No se pudo identificar una marea válida.",
+            **metadatos,
+        )
 
-    diferencia_mareas = abs(marea_fin["posicion"] - objetivo["posicion"])
+    brecha_horas = tmax - objetivo["tiempo"]
+    brecha_mareas = marea_fin["posicion"] - objetivo["posicion"]
+    valores = {
+        **metadatos,
+        "cota": COTA_SELECCIONADA,
+        "valor_cota_base": valor_base,
+        "valor_cota_ajustado": objetivo["tiempo"],
+        "id_marea_objetivo": objetivo["id"],
+        "intervalo_marea_objetivo": intervalo(objetivo),
+        "id_marea_tmax_solucion": marea_fin["id"],
+        "intervalo_marea_tmax_solucion": intervalo(marea_fin),
+        "tmax_solucion": tmax,
+        "brecha_horas": brecha_horas,
+        "brecha_mareas": brecha_mareas,
+    }
+    if brecha_horas < -TOLERANCIA or brecha_mareas < 0:
+        return no_evaluable(
+            seed,
+            "El Tmax es menor que la cota demostrada; los datos son inconsistentes.",
+            **valores,
+        )
 
-    es_optimo = isclose(
-        tmax,
-        objetivo["tiempo"],
-        abs_tol=1e-9,
-    )
-
+    es_optimo = isclose(tmax, objetivo["tiempo"], abs_tol=TOLERANCIA)
     return {
         "seed": seed,
-        "resultado": (
-            "OPTIMO_GARANTIZADO" if es_optimo else "NO_GARANTIZADO"
-        ),
-        "promedio_tiempo_barcos_por_amarra": promedio,
-        "id_marea_promedio": objetivo["id"],
-        "intervalo_marea_promedio": intervalo(objetivo),
-        "tiempo_objetivo_segun_mareas": objetivo["tiempo"],
-        "id_marea_fin_amarra_mayor": marea_fin["id"],
-        "intervalo_marea_fin_amarra_mayor": intervalo(marea_fin),
-        "tiempo_fin_amarra_mayor": tmax,
-        "diferencia_horas": tmax - objetivo["tiempo"],
-        "diferencia_cantidad_mareas": diferencia_mareas,
+        "resultado": "OPTIMO_GARANTIZADO" if es_optimo else "NO_GARANTIZADO",
+        **valores,
         "observacion": (
-            "El Tmax coincide exactamente con la cota."
+            "El Tmax coincide con la cota ajustada dentro de la tolerancia numérica."
             if es_optimo
-            else "El Tmax no alcanza la cota."
+            else "El Tmax supera la cota ajustada."
         ),
     }
 

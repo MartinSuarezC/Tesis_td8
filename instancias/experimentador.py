@@ -14,6 +14,8 @@ CARPETA_INSTANCIAS = Path(__file__).resolve().parent
 RAIZ_PROYECTO = CARPETA_INSTANCIAS.parent
 CARPETA_SOLVER = RAIZ_PROYECTO / "solver"
 CARPETA_SALIDA = CARPETA_INSTANCIAS / "experimento"
+DURACION_MINIMA_POR_DEFECTO = 5
+DURACION_MAXIMA_POR_DEFECTO = 24
 
 import sys
 from pathlib import Path
@@ -28,6 +30,8 @@ COLUMNAS = [
     "cantidad_amarras",
     "cantidad_mareas",
     "factor",
+    "duracion_barco_min",
+    "duracion_barco_max",
     "tmin_constructor",
     "tmax_constructor",
     "id_amarra_min_constructor",
@@ -46,6 +50,7 @@ COLUMNAS = [
     "tiempo_constructor",
     "tiempo_relocate",
     "tiempo_completo",
+    "tiempo_resolucion",
     "mejora_relocate",
     "mejora_final",
     "datos_barcos",
@@ -132,6 +137,7 @@ def ejecutar_instancia(barcos, mareas, cantidad_amarras):
         "tiempo_constructor": tiempo_constructor,
         "tiempo_relocate": tiempo_relocate,
         "tiempo_completo": tiempo_completo,
+        "tiempo_resolucion": tiempo_constructor + tiempo_completo,
         "mejora_relocate": mejora(
             constructor["tmax"],
             relocate["tmax"],
@@ -172,7 +178,16 @@ def obtener_generador():
     return ejecutable
 
 
-def generar_instancia(ejecutable, amarras, barcos, mareas, factor, seed):
+def generar_instancia(
+    ejecutable,
+    amarras,
+    barcos,
+    mareas,
+    factor,
+    seed,
+    duracion_minima,
+    duracion_maxima,
+):
     """Ejecuta el generador y devuelve sus datos en memoria."""
 
     with TemporaryDirectory() as temporal:
@@ -185,6 +200,8 @@ def generar_instancia(ejecutable, amarras, barcos, mareas, factor, seed):
                 str(mareas),
                 str(factor),
                 str(seed),
+                str(duracion_minima),
+                str(duracion_maxima),
             ],
             cwd=carpeta,
             check=True,
@@ -228,8 +245,18 @@ def guardar(ruta, fila):
         writer.writerow(fila)
 
 
-def ejecutar_experimentos(amarras, barcos, mareas, factor, pruebas):
+def ejecutar_experimentos(
+    amarras,
+    barcos,
+    mareas,
+    factor,
+    pruebas,
+    duracion_minima=DURACION_MINIMA_POR_DEFECTO,
+    duracion_maxima=DURACION_MAXIMA_POR_DEFECTO,
+):
     """Ejecuta todas las seeds y devuelve el archivo generado."""
+
+    validar_rango_duraciones(duracion_minima, duracion_maxima)
 
     ruta = ruta_nueva(amarras, barcos, pruebas)
     generador = obtener_generador()
@@ -245,6 +272,8 @@ def ejecutar_experimentos(amarras, barcos, mareas, factor, pruebas):
                 mareas,
                 factor,
                 seed,
+                duracion_minima,
+                duracion_maxima,
             )
             resultado = ejecutar_instancia(
                 datos_barcos,
@@ -257,6 +286,8 @@ def ejecutar_experimentos(amarras, barcos, mareas, factor, pruebas):
                     "seed": seed,
                     "cantidad_mareas": mareas,
                     "factor": factor,
+                    "duracion_barco_min": duracion_minima,
+                    "duracion_barco_max": duracion_maxima,
                     "estado": "OK",
                     "error": "",
                     **resultado,
@@ -275,6 +306,8 @@ def ejecutar_experimentos(amarras, barcos, mareas, factor, pruebas):
                     "cantidad_amarras": amarras,
                     "cantidad_mareas": mareas,
                     "factor": factor,
+                    "duracion_barco_min": duracion_minima,
+                    "duracion_barco_max": duracion_maxima,
                     "estado": "ERROR",
                     "error": str(error).replace("\n", " "),
                 }
@@ -285,10 +318,22 @@ def ejecutar_experimentos(amarras, barcos, mareas, factor, pruebas):
     return ruta
 
 
-def pedir(valor, mensaje, tipo):
+def pedir(valor, mensaje, tipo, predeterminado=None):
     while valor is None:
         try:
-            valor = tipo(input(mensaje))
+            texto = input(mensaje).strip()
+            if texto == "" and predeterminado is not None:
+                return predeterminado
+            valor = tipo(texto)
         except ValueError:
             print("Valor inválido. Intente nuevamente.")
     return valor
+
+
+def validar_rango_duraciones(duracion_minima, duracion_maxima):
+    if duracion_minima <= 0:
+        raise ValueError("La duración mínima debe ser positiva.")
+    if duracion_maxima < duracion_minima:
+        raise ValueError(
+            "La duración máxima no puede ser menor que la mínima."
+        )
