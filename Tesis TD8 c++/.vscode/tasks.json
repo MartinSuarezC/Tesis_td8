@@ -1,0 +1,69 @@
+{
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "type": "shell",
+            "label": "Generar y correr",
+            "command": "./correr.sh",
+            "options": {
+                "cwd": "${workspaceFolder}"
+            },
+            "problemMatcher": [
+                "$gcc"
+            ],
+            "group": {
+                "kind": "build",
+                "isDefault": true
+            },
+            "detail": "Compila todo, genera la instancia y corre el solver."
+        },
+        {
+            "type": "cppbuild",
+            "label": "Compilar solver",
+            "command": "/usr/bin/clang++",
+            "args": [
+                "-fcolor-diagnostics",
+                "-fansi-escape-codes",
+                "-std=c++17",
+                "-g",
+                "${workspaceFolder}/solver/busqueda_local.cpp",
+                "${workspaceFolder}/solver/constructor_reduccion_amarras.cpp",
+                "${workspaceFolder}/solver/main.cpp",
+                "${workspaceFolder}/solver/objetos.cpp",
+                "${workspaceFolder}/solver/visualizacion.cpp",
+                "-o",
+                "${workspaceFolder}/solver/main"
+            ],
+            "options": {
+                "cwd": "${workspaceFolder}/solver"
+            },
+            "problemMatcher": [
+                "$gcc"
+            ],
+            "group": "build",
+            "detail": "Compila todos los .cpp del solver con C++17."
+        },
+        {
+            "type": "cppbuild",
+            "label": "C/C++: clang++ compilar archivo activo",
+            "command": "/usr/bin/clang++",
+            "args": [
+                "-fcolor-diagnostics",
+                "-fansi-escape-codes",
+                "-std=c++17",
+                "-g",
+                "${file}",
+                "-o",
+                "${fileDirname}/${fileBasenameNoExtension}"
+            ],
+            "options": {
+                "cwd": "${fileDirname}"
+            },
+            "problemMatcher": [
+                "$gcc"
+            ],
+            "group": "build",
+            "detail": "Compila solo el archivo abierto (util para generator.cpp)."
+        }
+    ]
+}
