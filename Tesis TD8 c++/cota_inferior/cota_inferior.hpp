@@ -15,6 +15,7 @@
 //  - El ValueError pasa a std::invalid_argument.
 
 #include <optional>
+#include <tuple>
 #include <utility>
 #include <vector>
 
@@ -23,10 +24,15 @@ namespace cota_inferior
 
 // La entrada comun de todas las cotas: barcos (pares id, tiempo de servicio)
 // y cantidad de amarras.
+//
+// mareas (ternas id, inicio, fin) es opcional: las cotas que solo miran la
+// carga de trabajo (promedio, packing) la ignoran. La cota por cantidad de
+// mareas la necesita y avisa si no esta.
 struct EntradaCota
 {
     std::vector<std::pair<int, double>> barcos;
     int cantidad_amarras = 0;
+    std::vector<std::tuple<int, double, double>> mareas;
 };
 
 } // namespace cota_inferior
@@ -71,5 +77,78 @@ std::optional<double> calcular_cota(const cota_inferior::EntradaCota& entrada);
 bool hay_solver();
 
 } // namespace cota_paking
+
+// ---------------------------------------------------------------------------
+// cota_inferior/cota_mareas.cpp
+// ---------------------------------------------------------------------------
+//
+// Cota por cantidad de mareas consumidas.
+//
+// La idea: un barco solo puede salir durante una marea y una amarra nunca
+// queda vacia, asi que cada barco "consume" una cantidad minima de mareas que
+// depende solo de su tiempo de servicio. Si en una amarra los barcos consumen
+// A mareas en total, su ultimo barco sale en la marea numero A o despues, o
+// sea no antes de que esa marea empiece.
+//
+// Es una cota distinta de las otras dos: mide en cantidad de mareas y no en
+// horas, y por eso a veces es mejor y a veces peor. El maximo de las dos
+// siempre es una cota valida.
+
+namespace cota_mareas
+{
+
+// Una marea ya fusionada: [inicio, fin]
+using Ventana = std::pair<double, double>;
+
+// Ordena las mareas por inicio y fusiona las que se tocan o se superponen.
+// Hay que fusionarlas si o si: dos mareas pegadas se comportan como una sola
+// mas larga, y tomarlas por separado subestimaria cuanto dura una marea, que
+// es justo lo que haria que la cota se pase del optimo.
+std::vector<Ventana> fusionar_mareas(
+    const std::vector<std::tuple<int, double, double>>& mareas);
+
+// D[r - 1] = el tramo mas largo que cubren r mareas consecutivas, medido desde
+// el inicio de la primera hasta el final de la ultima. Es creciente en r.
+// D[0] es, entonces, la marea mas larga.
+std::vector<double> umbrales(const std::vector<Ventana>& ventanas);
+
+// Cuantas mareas consume como minimo un barco de tiempo de servicio p, sobre
+// todas las entradas posibles: la cantidad de umbrales D[r] menores que p.
+// Devuelve 0 si el barco entra y sale dentro de una misma marea.
+int avance_minimo(double p, const std::vector<double>& D);
+
+// Indice (desde 1) de la marea en la que sale un barco que entra en t = 0, o
+// sea el primero de su amarra. nullopt si no hay ninguna marea que le sirva.
+std::optional<int> indice_primero(double p,
+                                  const std::vector<Ventana>& ventanas);
+
+// Para poder contar lo que pasa adentro, sin tener que recalcularlo.
+struct Detalle
+{
+    std::size_t mareas_fusionadas = 0;
+    double marea_mas_larga = 0.0;
+    long long suma_avances = 0;       // la suma de los avances de los barcos
+    int indice = 0;                   // A: la marea en la que termina, minimo
+    bool uso_mip = false;             // true si el reparto lo resolvio SCIP
+    int correccion_primero = 0;       // lo que sumo el termino del primer barco
+};
+
+// Cota sin MIP: usa el promedio redondeado hacia arriba (los avances son
+// enteros) y el avance mas grande. Siempre valida.
+std::optional<double> cota_nivel1(const cota_inferior::EntradaCota& entrada,
+                                  Detalle* detalle = nullptr);
+
+// Cota completa: igual que la anterior pero repartiendo los barcos con el MIP
+// de packing cuando hay SCIP, que da un reparto igual o mejor. Sin SCIP cae
+// sola al nivel 1.
+//
+// Devuelve nullopt si no se puede demostrar nada: si faltan las mareas en la
+// entrada, si algun barco no entra en ninguna, o si hacen falta mas mareas de
+// las que tiene la instancia (que en realidad quiere decir que no hay solucion
+// factible, no que la cota sea mala).
+std::optional<double> calcular_cota(const cota_inferior::EntradaCota& entrada,
+                                    Detalle* detalle = nullptr);
+
+} // namespace cota_mareas
 
 #endif // COTA_INFERIOR_HPP

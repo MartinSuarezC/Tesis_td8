@@ -321,17 +321,56 @@ cantidad de mareas.
 Se elige en una sola linea de `instancias/analizador.cpp`:
 
 ```cpp
-const std::string COTA_SELECCIONADA = "PROMEDIO";
+const std::string COTA_SELECCIONADA = "MAXIMO";
 ```
 
-| Cota       | Que calcula                                        | Necesita |
-|------------|----------------------------------------------------|----------|
-| `PROMEDIO` | la carga promedio por amarra, sin mirar las mareas | nada     |
-| `PACKING`  | el minimo Tmax posible, resolviendo un MIP         | SCIP     |
+| Cota       | Que calcula                                           | Necesita |
+|------------|-------------------------------------------------------|----------|
+| `PROMEDIO` | la carga promedio por amarra, sin mirar las mareas    | nada     |
+| `PACKING`  | el minimo Tmax posible repartiendo la carga, con un MIP | SCIP   |
+| `MAREAS`   | cuantas mareas consume como minimo cada barco          | nada (mejora con SCIP) |
+| `MAXIMO`   | la mas grande de las tres                              | nada     |
 
-`PACKING` es mas ajustada pero mas cara: resuelve un modelo de asignacion con
-SCIP. Solo devuelve un valor si SCIP **demuestra** optimalidad; una solucion
-factible no alcanza para certificar una cota inferior.
+`PACKING` es mas ajustada que `PROMEDIO` pero mas cara: resuelve un modelo de
+asignacion con SCIP. Solo devuelve un valor si SCIP **demuestra** optimalidad;
+una solucion factible no alcanza para certificar una cota inferior.
+
+### La cota por cantidad de mareas
+
+Un barco solo puede salir durante una marea y una amarra nunca queda vacia (el
+siguiente barco entra justo cuando sale el anterior). De ahi sale que cada
+barco obliga a avanzar una cantidad minima de mareas, que depende solo de su
+tiempo de servicio:
+
+- si el barco dura mas que la marea mas larga, consume **al menos una**;
+- si dura mas que el tramo mas largo que cubren dos mareas seguidas (del
+  inicio de una al final de la siguiente), consume **al menos dos**; y asi.
+
+Entonces, si los barcos de una amarra suman `A` mareas, su ultimo barco sale en
+la marea numero `A` o despues, o sea no antes de que esa marea empiece. Se
+reparten los barcos entre las amarras para minimizar ese maximo (el mismo
+packing de siempre, pero con pesos enteros) y el indice que sale se traduce a
+horas.
+
+Ejemplo: 50 barcos y 5 amarras, con todos los barcos consumiendo una marea, dan
+10 mareas por amarra, asi que el Tmax no puede ser menor que el inicio de la
+marea 10. Con 51 barcos, 11 mareas.
+
+Mide en mareas y no en horas, asi que es **incomparable** con las otras dos: a
+veces es mucho mejor y a veces peor. Por eso conviene `MAXIMO`, que se queda
+con la mas grande y siempre es valida porque todas lo son.
+
+Donde mas rinde es con mareas regulares y espaciadas: con el periodo de 30 a
+36 h del ejemplo de mas arriba, sube la cota de 58 a 129.8 h y pasa las
+instancias de `NO_GARANTIZADO` a `OPTIMO_GARANTIZADO`, o sea que demuestra que
+la solucion del solver era optima. Con mareas largas (factor grande) los barcos
+entran y salen dentro de la misma marea, no consumen ninguna y la cota no
+aporta nada.
+
+Lo que necesita para ser valida, y que hoy el modelo cumple: que las amarras no
+puedan quedar vacias, que el primer barco entre en t = 0 y que toda salida caiga
+dentro de una marea. Las mareas que se tocan se fusionan antes de contar, que si
+no se subestima cuanto dura una marea y la cota se podria pasar del optimo.
 
 El `Makefile` busca SCIP solo en `/opt/scip`. Si esta en otro lado:
 

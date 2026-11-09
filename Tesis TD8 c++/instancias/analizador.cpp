@@ -38,7 +38,7 @@ const std::vector<std::string> METADATOS = {
 };
 
 // Cambiar solo esta linea para elegir la cota usada en el analisis.
-const std::string COTA_SELECCIONADA = "PROMEDIO";
+const std::string COTA_SELECCIONADA = "MAXIMO";
 
 const std::vector<std::string> COLUMNAS = {
     "seed",
@@ -78,12 +78,73 @@ const fs::path& carpeta_salida()
 // Python elegia la cota con import_module sobre cota_inferior.*. En C++ no hay
 // import dinamico, asi que la eleccion es una tabla de funciones. Las cotas en
 // si son las de cota_inferior/, igual que en Python.
+//
+// MAREAS y MAXIMO no existen en la version de Python: la primera es la cota
+// por cantidad de mareas consumidas y la segunda es la mas grande de las tres,
+// que tambien es una cota valida porque todas lo son.
+
+namespace
+{
+
+using Cota = std::optional<double> (*)(const EntradaCota&);
+
+// cota_mareas::calcular_cota tiene un segundo parametro opcional para el
+// detalle, asi que no se puede apuntar directo con un puntero a funcion
+std::optional<double> cota_por_mareas(const EntradaCota& entrada)
+{
+    return cota_mareas::calcular_cota(entrada);
+}
+
+// Las cotas son todas validas a la vez, asi que la mas grande tambien lo es.
+// Una que no se pueda calcular (por ejemplo PACKING sin SCIP, o MAREAS sin las
+// mareas en la entrada) se saltea en vez de tumbar a las demas.
+std::optional<double> cota_maxima(const EntradaCota& entrada)
+{
+    // Este chequeo lo hacen todas por separado; aca se hace una vez para que
+    // el error salga aunque despues se ignoren las excepciones
+    if (entrada.cantidad_amarras <= 0)
+    {
+        throw std::invalid_argument(
+            "La cantidad de amarras debe ser positiva.");
+    }
+
+    const std::vector<Cota> cotas = {
+        &cota_promedio::calcular_cota,
+        &cota_paking::calcular_cota,
+        &cota_por_mareas,
+    };
+
+    std::optional<double> mejor;
+
+    for (Cota cota : cotas)
+    {
+        try
+        {
+            const std::optional<double> valor = cota(entrada);
+
+            if (valor.has_value()
+                && (!mejor.has_value() || valor.value() > mejor.value()))
+            {
+                mejor = valor;
+            }
+        }
+        catch (const std::exception&)
+        {
+            // Esa cota no se puede calcular en este binario o con esta
+            // entrada; las otras siguen valiendo
+        }
+    }
+
+    return mejor;
+}
+
+} // namespace
 
 std::optional<double> calcular_cota_seleccionada(const EntradaCota& entrada)
 {
-    using Cota = std::optional<double> (*)(const EntradaCota&);
-
     const std::vector<std::pair<std::string, Cota>> cotas = {
+        {"MAREAS", &cota_por_mareas},
+        {"MAXIMO", &cota_maxima},
         {"PACKING", &cota_paking::calcular_cota},
         {"PROMEDIO", &cota_promedio::calcular_cota},
     };
@@ -670,6 +731,9 @@ Fila analizar_fila(const FilaLeida& fila)
             mareas.push_back(std::make_tuple(
                 static_cast<int>(marea[0]), marea[1], marea[2]));
         }
+
+        // La cota por cantidad de mareas las necesita; las otras las ignoran
+        entrada_cota.mareas = mareas;
 
         tmax = a_real(obtener(fila, "tmax_completo"));
     }
