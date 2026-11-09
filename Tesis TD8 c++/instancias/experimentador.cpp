@@ -10,6 +10,7 @@
 
 #include <algorithm>
 #include <chrono>
+#include <cmath>
 #include <cstdio>
 #include <cstdint>
 #include <cstdlib>
@@ -45,6 +46,8 @@ const std::vector<std::string> COLUMNAS = {
     "factor",
     "duracion_barco_min",
     "duracion_barco_max",
+    "periodo_marea_min",
+    "periodo_marea_max",
     "tmin_constructor",
     "tmax_constructor",
     "id_amarra_min_constructor",
@@ -231,19 +234,55 @@ std::string formato_numero(double valor)
 {
     char buffer[64];
 
-    for (int precision = 1; precision <= 17; ++precision)
+    // 1) La menor cantidad de cifras significativas que vuelve a leerse igual
+    int precision = 17;
+
+    for (int intento = 1; intento <= 17; ++intento)
     {
-        std::snprintf(buffer, sizeof(buffer), "%.*g", precision, valor);
+        std::snprintf(buffer, sizeof(buffer), "%.*g", intento, valor);
 
         if (std::strtod(buffer, nullptr) == valor)
         {
+            precision = intento;
             break;
+        }
+    }
+
+    // 2) Python solo usa notacion exponencial si el exponente es menor que -4
+    //    o llega a 16; en el medio escribe el numero en decimal, aunque %g
+    //    prefiera el exponente (con %.1g, 30.0 saldria "3e+01" y no "30.0").
+    if (valor != 0.0 && std::isfinite(valor))
+    {
+        const int exponente =
+            static_cast<int>(std::floor(std::log10(std::fabs(valor))));
+
+        if (exponente > -5 && exponente < 16)
+        {
+            const int decimales = std::max(0, precision - 1 - exponente);
+
+            std::snprintf(buffer, sizeof(buffer), "%.*f", decimales, valor);
         }
     }
 
     std::string texto(buffer);
 
-    // Python escribe 5.0, no 5; y 1e+20, no 1e20.
+    // Los ceros que sobran al final de la parte decimal
+    if (texto.find('.') != std::string::npos
+        && texto.find('e') == std::string::npos
+        && texto.find('E') == std::string::npos)
+    {
+        while (!texto.empty() && texto.back() == '0')
+        {
+            texto.pop_back();
+        }
+
+        if (!texto.empty() && texto.back() == '.')
+        {
+            texto.pop_back();
+        }
+    }
+
+    // Python escribe 5.0, no 5
     if (texto.find('.') == std::string::npos
         && texto.find('e') == std::string::npos
         && texto.find('E') == std::string::npos
@@ -708,7 +747,8 @@ Instancia generar_instancia(const fs::path& ejecutable,
                             double factor,
                             int seed,
                             int duracion_minima,
-                            int duracion_maxima)
+                            int duracion_maxima,
+                            const PeriodoOpcional& periodo)
 {
     Instancia instancia;
 
@@ -719,7 +759,7 @@ Instancia generar_instancia(const fs::path& ejecutable,
     std::string comando = "cd " + citar_shell(carpeta.string()) + " && "
                         + citar_shell(fs::absolute(ejecutable).string());
 
-    const std::vector<std::string> argumentos = {
+    std::vector<std::string> argumentos = {
         std::to_string(amarras),
         std::to_string(barcos),
         std::to_string(mareas),
@@ -728,6 +768,14 @@ Instancia generar_instancia(const fs::path& ejecutable,
         std::to_string(duracion_minima),
         std::to_string(duracion_maxima),
     };
+
+    // Sin periodo no se le pasa nada mas al generador, asi que la instancia
+    // sale igual que antes de que existiera esta opcion.
+    if (periodo.has_value())
+    {
+        argumentos.push_back(formato_numero(periodo->minimo));
+        argumentos.push_back(formato_numero(periodo->maximo));
+    }
 
     for (const std::string& argumento : argumentos)
     {
@@ -945,6 +993,19 @@ void volcar_resultado(const Resultado& resultado, Fila& fila)
     }
 }
 
+// Las dos columnas del periodo. Sin periodo quedan vacias, igual que
+// cualquier otra columna que no aplica.
+void volcar_periodo(const PeriodoOpcional& periodo, Fila& fila)
+{
+    if (!periodo.has_value())
+    {
+        return;
+    }
+
+    fila.push_back({"periodo_marea_min", formato_numero(periodo->minimo)});
+    fila.push_back({"periodo_marea_max", formato_numero(periodo->maximo)});
+}
+
 std::string sin_saltos(const std::string& texto)
 {
     std::string limpio = texto;
@@ -962,9 +1023,11 @@ fs::path ejecutar_experimentos(int amarras,
                                double factor,
                                int pruebas,
                                int duracion_minima,
-                               int duracion_maxima)
+                               int duracion_maxima,
+                               const PeriodoOpcional& periodo)
 {
     validar_rango_duraciones(duracion_minima, duracion_maxima);
+    validar_rango_periodos(periodo);
 
     const fs::path ruta = ruta_nueva(amarras, barcos, pruebas);
     const fs::path generador = obtener_generador();
@@ -986,7 +1049,8 @@ fs::path ejecutar_experimentos(int amarras,
                 factor,
                 seed,
                 duracion_minima,
-                duracion_maxima);
+                duracion_maxima,
+                periodo);
 
             const Resultado resultado = ejecutar_instancia(
                 instancia.barcos,
@@ -1001,6 +1065,7 @@ fs::path ejecutar_experimentos(int amarras,
                             std::to_string(duracion_minima)});
             fila.push_back({"duracion_barco_max",
                             std::to_string(duracion_maxima)});
+            volcar_periodo(periodo, fila);
             fila.push_back({"estado", "OK"});
             fila.push_back({"error", ""});
 
@@ -1025,6 +1090,7 @@ fs::path ejecutar_experimentos(int amarras,
                             std::to_string(duracion_minima)});
             fila.push_back({"duracion_barco_max",
                             std::to_string(duracion_maxima)});
+            volcar_periodo(periodo, fila);
             fila.push_back({"estado", "ERROR"});
             fila.push_back({"error", sin_saltos(error.what())});
 
@@ -1147,6 +1213,27 @@ double pedir_real(std::optional<double> valor,
     }
 
     return valor.value();
+}
+
+void validar_rango_periodos(const PeriodoOpcional& periodo)
+{
+    if (!periodo.has_value())
+    {
+        return;
+    }
+
+    if (periodo->minimo <= 0.0)
+    {
+        throw std::invalid_argument(
+            "El periodo minimo entre mareas debe ser positivo.");
+    }
+
+    if (periodo->maximo < periodo->minimo)
+    {
+        throw std::invalid_argument(
+            "El periodo maximo entre mareas no puede ser menor que el "
+            "minimo.");
+    }
 }
 
 void validar_rango_duraciones(int duracion_minima, int duracion_maxima)

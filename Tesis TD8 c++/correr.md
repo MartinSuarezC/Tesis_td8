@@ -21,7 +21,7 @@ default).
 ## Con parametros
 
 ```bash
-./correr.sh <amarras> <barcos> <mareas> <factor> <seed> [barco_min] [barco_max]
+./correr.sh <amarras> <barcos> <mareas> <factor> <seed> [barco_min] [barco_max] [periodo_min] [periodo_max]
 ```
 
 | Parametro   | Default | Que es                                            |
@@ -33,6 +33,8 @@ default).
 | `seed`      | 123     | semilla del generador (misma seed = misma instancia) |
 | `barco_min` | 5       | tiempo de servicio minimo de un barco             |
 | `barco_max` | 24      | tiempo de servicio maximo de un barco             |
+| `periodo_min` | sin limite | horas minimas entre el inicio de una marea y el de la siguiente |
+| `periodo_max` | sin limite | horas maximas entre el inicio de una marea y el de la siguiente |
 
 Ejemplos:
 
@@ -43,6 +45,29 @@ Ejemplos:
 ```bash
 ./correr.sh 8 50 20 5 7 10 40
 ```
+
+### El periodo entre mareas
+
+Los dos ultimos parametros son opcionales y van juntos. Controlan cada cuanto
+pasa una marea, **de inicio a inicio**:
+
+```bash
+./correr.sh 5 20 15 5 123 5 24 10 12
+```
+
+Eso hace que cada marea empiece entre 10 y 12 horas despues de la anterior.
+
+Sin esos dos valores las mareas se separan como siempre: un hueco al azar de 0
+a 9.9 horas entre el fin de una y el inicio de la siguiente. O sea que una
+corrida sin ellos da exactamente la misma instancia que antes de que existiera
+esta opcion (verificado comparando `tides.dat` byte a byte).
+
+Dos detalles:
+
+- se mide de inicio a inicio, asi que el hueco libre real es el periodo menos
+  lo que dura la marea (con `factor` 5, hasta 5 h);
+- si una marea durara mas que el periodo sorteado, la siguiente esperaria a
+  que termine, para que no se pisen.
 
 ## Archivos que se generan
 
@@ -205,6 +230,8 @@ instancia.
 | `factor`          | pregunta | escala la duracion de cada marea                  |
 | `duracion_minima` | 5        | tiempo de servicio minimo de un barco             |
 | `duracion_maxima` | 24       | tiempo de servicio maximo de un barco             |
+| `periodo_minimo`  | sin limite | horas minimas entre el inicio de una marea y el de la siguiente |
+| `periodo_maximo`  | sin limite | horas maximas entre el inicio de una marea y el de la siguiente |
 | `--pruebas N`     | pregunta | cantidad de seeds a correr (alias `--instancias`) |
 | `--mostrar`       | no       | abre el grafico al terminar, ademas de guardarlo  |
 
@@ -227,6 +254,22 @@ Las dos duraciones van juntas: o se pasan las dos o ninguna. Ejemplos:
 ```bash
 ./instancias/main 4 20 60 1.5 10 40 --pruebas 25 --mostrar
 ```
+
+El periodo entre mareas (lo mismo que explica
+[El periodo entre mareas](#el-periodo-entre-mareas) para el solver) va al
+final, tambien de a dos:
+
+```bash
+./instancias/main 4 20 60 1.5 5 24 30 36 --pruebas 25
+```
+
+Queda guardado en las columnas `periodo_marea_min` y `periodo_marea_max` del
+`.dat`, pasa al analisis y aparece en el titulo del grafico. Sin el, esas dos
+columnas quedan vacias y el titulo sale igual que siempre.
+
+A diferencia del resto, el periodo **no se pregunta por consola**: es solo por
+linea de comandos, justamente para que el modo interactivo quede igual que
+antes.
 
 El binario anda desde cualquier carpeta: busca la raiz del proyecto subiendo
 desde donde lo llamaste y, si no la encuentra, desde donde esta el ejecutable.
@@ -311,6 +354,33 @@ open instancias/visualizacion/grafico_4_20_25.svg
 ```
 
 Con `--mostrar` se abre solo al terminar.
+
+## Ojo con los periodos cortos: el solver se puede colgar
+
+Con mareas muy regulares y un periodo parecido a lo que tardan los barcos, la
+busqueda local entra en un bucle infinito y la corrida se queda ahi para
+siempre. Medido con `4 16 40 1.5`, 8 seeds, barcos de 5 a 24 h:
+
+| Mareas                  | Terminan | Se cuelgan |
+|-------------------------|----------|------------|
+| sin periodo (como antes)| 8/8      | 0/8        |
+| periodo 10 a 12 h       | 4/8      | 4/8        |
+| periodo 30 a 36 h       | 8/8      | 0/8        |
+
+**No es culpa del periodo**: es un problema que ya estaba en el algoritmo y que
+las mareas regulares destapan, porque hacen que muchas amarras terminen justo
+en el mismo instante. La version en Python se cuelga con la misma instancia.
+
+El motivo exacto: la busqueda local compara la solucion actual contra la que
+quedaria despues de un movimiento, y suma el desperdicio de dos maneras
+distintas (`evaluar_solucion` usa la suma compensada que replica el `sum()` de
+Python, y `evaluar_reemplazos` usa el `+=` ingenuo del original). Cuando todos
+los tiempos empatan, el desempate queda en el desperdicio y esas dos sumas
+difieren en el ultimo bit: el movimiento parece una mejora, se aplica, el
+desperdicio se recalcula y vuelve al valor de antes. Y asi para siempre.
+
+Mientras no se arregle, conviene usar periodos comodos respecto de la duracion
+de los barcos (por ejemplo 30 a 36 h con barcos de 5 a 24 h).
 
 ## Que cambio respecto de la version en Python
 

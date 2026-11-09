@@ -35,7 +35,8 @@ const std::string DESCRIPCION =
 const std::string USO =
     "uso: main [-h] [--pruebas PRUEBAS] [--mostrar]\n"
     "          [amarras] [barcos] [mareas] [factor]\n"
-    "          [duracion_minima] [duracion_maxima]";
+    "          [duracion_minima] [duracion_maxima]\n"
+    "          [periodo_minimo] [periodo_maximo]";
 
 // Los argumentos de la linea de comandos, ya parseados
 struct Argumentos
@@ -46,6 +47,13 @@ struct Argumentos
     std::optional<double> factor;
     std::optional<int> duracion_minima;
     std::optional<int> duracion_maxima;
+
+    // Periodo entre mareas, en horas y de inicio a inicio. Es opcional y solo
+    // se pasa por linea de comandos: si no esta, las instancias salen igual
+    // que siempre y el modo interactivo no pregunta nada nuevo.
+    std::optional<double> periodo_minimo;
+    std::optional<double> periodo_maximo;
+
     std::optional<int> pruebas;
     bool mostrar = false;
 };
@@ -77,7 +85,11 @@ void imprimir_ayuda()
         << "  mareas            cantidad de mareas\n"
         << "  factor            escala la duracion de cada marea\n"
         << "  duracion_minima   tiempo de servicio minimo de un barco\n"
-        << "  duracion_maxima   tiempo de servicio maximo de un barco\n\n"
+        << "  duracion_maxima   tiempo de servicio maximo de un barco\n"
+        << "  periodo_minimo    horas minimas entre el inicio de una marea y"
+        << " el de la siguiente\n"
+        << "  periodo_maximo    horas maximas entre el inicio de una marea y"
+        << " el de la siguiente\n\n"
         << "opciones:\n"
         << "  -h, --help        muestra esta ayuda y termina\n"
         << "  --pruebas, --instancias PRUEBAS\n"
@@ -85,7 +97,10 @@ void imprimir_ayuda()
         << "  --mostrar         abre el grafico al finalizar, ademas de"
         << " guardarlo\n"
         << "\n"
-        << "Lo que no se pase por linea de comandos se pregunta por consola."
+        << "Lo que no se pase por linea de comandos se pregunta por consola,"
+        << " menos el\nperiodo entre mareas: ese va de a dos y solo por aca."
+        << " Sin el, las mareas se\nseparan como siempre (un hueco al azar de"
+        << " 0 a 9.9 h)."
         << std::endl;
 }
 
@@ -208,6 +223,8 @@ Argumentos parsear_argumentos(int cantidad, char** valores)
         "factor",
         "duracion_minima",
         "duracion_maxima",
+        "periodo_minimo",
+        "periodo_maximo",
     };
 
     if (posicionales.size() > nombres.size())
@@ -247,9 +264,17 @@ Argumentos parsear_argumentos(int cantidad, char** valores)
                 argumentos.duracion_minima =
                     a_entero(posicionales[i], nombres[i]);
                 break;
-            default:
+            case 5:
                 argumentos.duracion_maxima =
                     a_entero(posicionales[i], nombres[i]);
+                break;
+            case 6:
+                argumentos.periodo_minimo =
+                    a_real(posicionales[i], nombres[i]);
+                break;
+            default:
+                argumentos.periodo_maximo =
+                    a_real(posicionales[i], nombres[i]);
                 break;
         }
     }
@@ -265,7 +290,8 @@ Rutas ejecutar_pipeline(int amarras,
                         int pruebas,
                         bool mostrar,
                         int duracion_minima,
-                        int duracion_maxima)
+                        int duracion_maxima,
+                        const PeriodoOpcional& periodo)
 {
     std::cout << "\n========== 1. EXPERIMENTO ==========" << std::endl;
 
@@ -276,7 +302,8 @@ Rutas ejecutar_pipeline(int amarras,
         factor,
         pruebas,
         duracion_minima,
-        duracion_maxima);
+        duracion_maxima,
+        periodo);
 
     std::cout << "\n========== 2. ANALISIS ==========" << std::endl;
 
@@ -316,6 +343,9 @@ int main(int cantidad, char** valores)
             && argumentos.factor.has_value()
             && argumentos.pruebas.has_value();
 
+        // Si se paso el periodo, las duraciones tienen que estar si o si:
+        // son posicionales anteriores, asi que ya vinieron. El chequeo de
+        // abajo sigue siendo el de Python.
         if (argumentos_originales_completos
             && !argumentos.duracion_minima.has_value()
             && !argumentos.duracion_maxima.has_value())
@@ -361,6 +391,34 @@ int main(int cantidad, char** valores)
             error_de_uso(error.what());
         }
 
+        // El periodo entre mareas va de a dos: o los dos o ninguno
+        if (argumentos.periodo_minimo.has_value()
+            != argumentos.periodo_maximo.has_value())
+        {
+            error_de_uso(
+                "Indique los dos valores del periodo entre mareas o ninguno.");
+        }
+
+        PeriodoOpcional periodo;
+
+        if (argumentos.periodo_minimo.has_value())
+        {
+            PeriodoMareas valores;
+            valores.minimo = argumentos.periodo_minimo.value();
+            valores.maximo = argumentos.periodo_maximo.value();
+
+            periodo = valores;
+        }
+
+        try
+        {
+            validar_rango_periodos(periodo);
+        }
+        catch (const std::exception& error)
+        {
+            error_de_uso(error.what());
+        }
+
         const int pruebas =
             pedir_entero(argumentos.pruebas, "Cantidad de pruebas: ");
 
@@ -371,7 +429,8 @@ int main(int cantidad, char** valores)
                           pruebas,
                           argumentos.mostrar,
                           duracion_minima,
-                          duracion_maxima);
+                          duracion_maxima,
+                          periodo);
     }
     catch (const std::exception& error)
     {

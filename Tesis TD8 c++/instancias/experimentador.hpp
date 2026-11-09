@@ -36,6 +36,18 @@
 extern const int DURACION_MINIMA_POR_DEFECTO;  // 5
 extern const int DURACION_MAXIMA_POR_DEFECTO;  // 24
 
+// Periodo entre mareas, en horas y de inicio a inicio. Es opcional: cuando no
+// se pide, el generador separa las mareas como siempre (un hueco al azar de 0
+// a 9.9 h) y la instancia sale igual que antes de que existiera esta opcion.
+// Los dos valores van juntos: o los dos o ninguno.
+struct PeriodoMareas
+{
+    double minimo = 0.0;
+    double maximo = 0.0;
+};
+
+using PeriodoOpcional = std::optional<PeriodoMareas>;
+
 // Columnas del archivo de resultados, en orden.
 extern const std::vector<std::string> COLUMNAS;
 
@@ -138,7 +150,8 @@ Instancia generar_instancia(const std::filesystem::path& ejecutable,
                             double factor,
                             int seed,
                             int duracion_minima,
-                            int duracion_maxima);
+                            int duracion_maxima,
+                            const PeriodoOpcional& periodo = std::nullopt);
 
 std::filesystem::path ruta_nueva(int amarras, int barcos, int pruebas);
 
@@ -152,7 +165,8 @@ std::filesystem::path ejecutar_experimentos(
     double factor,
     int pruebas,
     int duracion_minima = DURACION_MINIMA_POR_DEFECTO,
-    int duracion_maxima = DURACION_MAXIMA_POR_DEFECTO);
+    int duracion_maxima = DURACION_MAXIMA_POR_DEFECTO,
+    const PeriodoOpcional& periodo = std::nullopt);
 
 // Equivalente al input() con reintento de Python. Si valor ya viene cargado se
 // devuelve tal cual; si no, se le pide al usuario hasta que escriba algo
@@ -167,6 +181,9 @@ double pedir_real(std::optional<double> valor,
 
 // Lanza std::invalid_argument si el rango no tiene sentido.
 void validar_rango_duraciones(int duracion_minima, int duracion_maxima);
+
+// Idem para el periodo entre mareas. Sin periodo no valida nada.
+void validar_rango_periodos(const PeriodoOpcional& periodo);
 
 // ---------------------------------------------------------------------------
 // Auxiliares de formato (usados tambien por el resto de instancias/)

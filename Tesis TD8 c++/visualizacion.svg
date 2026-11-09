@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="640" viewBox="0 0 1400 640">
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="500" viewBox="0 0 1400 500">
   <defs>
     <pattern id="rayado" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
       <rect width="6" height="6" fill="#808080"/>
@@ -8,216 +8,139 @@
   </defs>
   <rect width="100%" height="100%" fill="white"/>
   <!-- MAREAS -->
-  <rect x="127.069" y="101.333" width="16.265" height="483.667" fill="#add8e6" fill-opacity="0.2"/>
-  <text x="135.201" y="97.333" transform="rotate(-90 135.201 97.333)" text-anchor="start" dominant-baseline="middle" font-family="sans-serif" font-size="11.111">Marea 1</text>
-  <rect x="200.829" y="101.333" width="24.587" height="483.667" fill="#add8e6" fill-opacity="0.2"/>
-  <text x="213.122" y="97.333" transform="rotate(-90 213.122 97.333)" text-anchor="start" dominant-baseline="middle" font-family="sans-serif" font-size="11.111">Marea 2</text>
-  <rect x="277.614" y="101.333" width="21.561" height="483.667" fill="#add8e6" fill-opacity="0.2"/>
-  <text x="288.395" y="97.333" transform="rotate(-90 288.395 97.333)" text-anchor="start" dominant-baseline="middle" font-family="sans-serif" font-size="11.111">Marea 3</text>
-  <rect x="305.227" y="101.333" width="21.939" height="483.667" fill="#add8e6" fill-opacity="0.2"/>
-  <text x="316.196" y="97.333" transform="rotate(-90 316.196 97.333)" text-anchor="start" dominant-baseline="middle" font-family="sans-serif" font-size="11.111">Marea 4</text>
-  <rect x="382.391" y="101.333" width="30.639" height="483.667" fill="#add8e6" fill-opacity="0.2"/>
-  <text x="397.71" y="97.333" transform="rotate(-90 397.71 97.333)" text-anchor="start" dominant-baseline="middle" font-family="sans-serif" font-size="11.111">Marea 5</text>
-  <rect x="478.089" y="101.333" width="5.296" height="483.667" fill="#add8e6" fill-opacity="0.2"/>
-  <text x="480.737" y="97.333" transform="rotate(-90 480.737 97.333)" text-anchor="start" dominant-baseline="middle" font-family="sans-serif" font-size="11.111">Marea 6</text>
-  <rect x="490.194" y="101.333" width="35.556" height="483.667" fill="#add8e6" fill-opacity="0.2"/>
-  <text x="507.971" y="97.333" transform="rotate(-90 507.971 97.333)" text-anchor="start" dominant-baseline="middle" font-family="sans-serif" font-size="11.111">Marea 7</text>
-  <rect x="532.558" y="101.333" width="30.26" height="483.667" fill="#add8e6" fill-opacity="0.2"/>
-  <text x="547.688" y="97.333" transform="rotate(-90 547.688 97.333)" text-anchor="start" dominant-baseline="middle" font-family="sans-serif" font-size="11.111">Marea 8</text>
-  <rect x="563.575" y="101.333" width="1.135" height="483.667" fill="#add8e6" fill-opacity="0.2"/>
-  <text x="564.142" y="97.333" transform="rotate(-90 564.142 97.333)" text-anchor="start" dominant-baseline="middle" font-family="sans-serif" font-size="11.111">Marea 9</text>
-  <rect x="629.77" y="101.333" width="31.773" height="483.667" fill="#add8e6" fill-opacity="0.2"/>
-  <text x="645.656" y="97.333" transform="rotate(-90 645.656 97.333)" text-anchor="start" dominant-baseline="middle" font-family="sans-serif" font-size="11.111">Marea 10</text>
-  <rect x="681.969" y="101.333" width="35.934" height="483.667" fill="#add8e6" fill-opacity="0.2"/>
-  <text x="699.936" y="97.333" transform="rotate(-90 699.936 97.333)" text-anchor="start" dominant-baseline="middle" font-family="sans-serif" font-size="11.111">Marea 11</text>
-  <rect x="774.641" y="101.333" width="6.43" height="483.667" fill="#add8e6" fill-opacity="0.2"/>
-  <text x="777.856" y="97.333" transform="rotate(-90 777.856 97.333)" text-anchor="start" dominant-baseline="middle" font-family="sans-serif" font-size="11.111">Marea 12</text>
-  <rect x="845.375" y="101.333" width="34.043" height="483.667" fill="#add8e6" fill-opacity="0.2"/>
-  <text x="862.396" y="97.333" transform="rotate(-90 862.396 97.333)" text-anchor="start" dominant-baseline="middle" font-family="sans-serif" font-size="11.111">Marea 13</text>
-  <rect x="949.773" y="101.333" width="21.939" height="483.667" fill="#add8e6" fill-opacity="0.2"/>
-  <text x="960.742" y="97.333" transform="rotate(-90 960.742 97.333)" text-anchor="start" dominant-baseline="middle" font-family="sans-serif" font-size="11.111">Marea 14</text>
-  <rect x="985.329" y="101.333" width="21.561" height="483.667" fill="#add8e6" fill-opacity="0.2"/>
-  <text x="996.109" y="97.333" transform="rotate(-90 996.109 97.333)" text-anchor="start" dominant-baseline="middle" font-family="sans-serif" font-size="11.111">Marea 15</text>
-  <rect x="1080.271" y="101.333" width="17.778" height="483.667" fill="#add8e6" fill-opacity="0.2"/>
-  <text x="1089.16" y="97.333" transform="rotate(-90 1089.16 97.333)" text-anchor="start" dominant-baseline="middle" font-family="sans-serif" font-size="11.111">Marea 16</text>
-  <rect x="1126.04" y="101.333" width="26.1" height="483.667" fill="#add8e6" fill-opacity="0.2"/>
-  <text x="1139.09" y="97.333" transform="rotate(-90 1139.09 97.333)" text-anchor="start" dominant-baseline="middle" font-family="sans-serif" font-size="11.111">Marea 17</text>
-  <rect x="1178.617" y="101.333" width="13.995" height="483.667" fill="#add8e6" fill-opacity="0.2"/>
-  <text x="1185.615" y="97.333" transform="rotate(-90 1185.615 97.333)" text-anchor="start" dominant-baseline="middle" font-family="sans-serif" font-size="11.111">Marea 18</text>
-  <rect x="1241.786" y="101.333" width="3.026" height="483.667" fill="#add8e6" fill-opacity="0.2"/>
-  <text x="1243.299" y="97.333" transform="rotate(-90 1243.299 97.333)" text-anchor="start" dominant-baseline="middle" font-family="sans-serif" font-size="11.111">Marea 19</text>
-  <rect x="1298.524" y="101.333" width="20.048" height="483.667" fill="#add8e6" fill-opacity="0.2"/>
-  <text x="1308.548" y="97.333" transform="rotate(-90 1308.548 97.333)" text-anchor="start" dominant-baseline="middle" font-family="sans-serif" font-size="11.111">Marea 20</text>
+  <rect x="171.619" y="101.333" width="5.101" height="343.667" fill="#add8e6" fill-opacity="0.2"/>
+  <text x="174.17" y="97.333" transform="rotate(-90 174.17 97.333)" text-anchor="start" dominant-baseline="middle" font-family="sans-serif" font-size="11.111">Marea 1</text>
+  <rect x="253.238" y="101.333" width="0.136" height="343.667" fill="#add8e6" fill-opacity="0.2"/>
+  <text x="253.306" y="97.333" transform="rotate(-90 253.306 97.333)" text-anchor="start" dominant-baseline="middle" font-family="sans-serif" font-size="11.111">Marea 2</text>
+  <rect x="334.857" y="101.333" width="2.313" height="343.667" fill="#add8e6" fill-opacity="0.2"/>
+  <text x="336.014" y="97.333" transform="rotate(-90 336.014 97.333)" text-anchor="start" dominant-baseline="middle" font-family="sans-serif" font-size="11.111">Marea 3</text>
+  <rect x="416.476" y="101.333" width="6.325" height="343.667" fill="#add8e6" fill-opacity="0.2"/>
+  <text x="419.639" y="97.333" transform="rotate(-90 419.639 97.333)" text-anchor="start" dominant-baseline="middle" font-family="sans-serif" font-size="11.111">Marea 4</text>
+  <rect x="498.095" y="101.333" width="3.333" height="343.667" fill="#add8e6" fill-opacity="0.2"/>
+  <text x="499.762" y="97.333" transform="rotate(-90 499.762 97.333)" text-anchor="start" dominant-baseline="middle" font-family="sans-serif" font-size="11.111">Marea 5</text>
+  <rect x="579.715" y="101.333" width="2.313" height="343.667" fill="#add8e6" fill-opacity="0.2"/>
+  <text x="580.871" y="97.333" transform="rotate(-90 580.871 97.333)" text-anchor="start" dominant-baseline="middle" font-family="sans-serif" font-size="11.111">Marea 6</text>
+  <rect x="661.334" y="101.333" width="5.305" height="343.667" fill="#add8e6" fill-opacity="0.2"/>
+  <text x="663.986" y="97.333" transform="rotate(-90 663.986 97.333)" text-anchor="start" dominant-baseline="middle" font-family="sans-serif" font-size="11.111">Marea 7</text>
+  <rect x="742.953" y="101.333" width="0.952" height="343.667" fill="#add8e6" fill-opacity="0.2"/>
+  <text x="743.429" y="97.333" transform="rotate(-90 743.429 97.333)" text-anchor="start" dominant-baseline="middle" font-family="sans-serif" font-size="11.111">Marea 8</text>
+  <rect x="824.572" y="101.333" width="4.557" height="343.667" fill="#add8e6" fill-opacity="0.2"/>
+  <text x="826.85" y="97.333" transform="rotate(-90 826.85 97.333)" text-anchor="start" dominant-baseline="middle" font-family="sans-serif" font-size="11.111">Marea 9</text>
+  <rect x="906.191" y="101.333" width="0" height="343.667" fill="#add8e6" fill-opacity="0.2"/>
+  <text x="906.191" y="97.333" transform="rotate(-90 906.191 97.333)" text-anchor="start" dominant-baseline="middle" font-family="sans-serif" font-size="11.111">Marea 10</text>
+  <rect x="987.81" y="101.333" width="2.653" height="343.667" fill="#add8e6" fill-opacity="0.2"/>
+  <text x="989.136" y="97.333" transform="rotate(-90 989.136 97.333)" text-anchor="start" dominant-baseline="middle" font-family="sans-serif" font-size="11.111">Marea 11</text>
+  <rect x="1069.429" y="101.333" width="3.605" height="343.667" fill="#add8e6" fill-opacity="0.2"/>
+  <text x="1071.232" y="97.333" transform="rotate(-90 1071.232 97.333)" text-anchor="start" dominant-baseline="middle" font-family="sans-serif" font-size="11.111">Marea 12</text>
+  <rect x="1151.048" y="101.333" width="3.469" height="343.667" fill="#add8e6" fill-opacity="0.2"/>
+  <text x="1152.783" y="97.333" transform="rotate(-90 1152.783 97.333)" text-anchor="start" dominant-baseline="middle" font-family="sans-serif" font-size="11.111">Marea 13</text>
+  <rect x="1232.667" y="101.333" width="2.313" height="343.667" fill="#add8e6" fill-opacity="0.2"/>
+  <text x="1233.824" y="97.333" transform="rotate(-90 1233.824 97.333)" text-anchor="start" dominant-baseline="middle" font-family="sans-serif" font-size="11.111">Marea 14</text>
+  <rect x="1314.286" y="101.333" width="4.285" height="343.667" fill="#add8e6" fill-opacity="0.2"/>
+  <text x="1316.429" y="97.333" transform="rotate(-90 1316.429 97.333)" text-anchor="start" dominant-baseline="middle" font-family="sans-serif" font-size="11.111">Marea 15</text>
   <!-- GRILLA -->
-  <line x1="90" y1="101.333" x2="90" y2="585" stroke="black" stroke-opacity="0.35" stroke-width="1" stroke-dasharray="6,4"/>
-  <line x1="241.302" y1="101.333" x2="241.302" y2="585" stroke="black" stroke-opacity="0.35" stroke-width="1" stroke-dasharray="6,4"/>
-  <line x1="392.604" y1="101.333" x2="392.604" y2="585" stroke="black" stroke-opacity="0.35" stroke-width="1" stroke-dasharray="6,4"/>
-  <line x1="543.906" y1="101.333" x2="543.906" y2="585" stroke="black" stroke-opacity="0.35" stroke-width="1" stroke-dasharray="6,4"/>
-  <line x1="695.208" y1="101.333" x2="695.208" y2="585" stroke="black" stroke-opacity="0.35" stroke-width="1" stroke-dasharray="6,4"/>
-  <line x1="846.51" y1="101.333" x2="846.51" y2="585" stroke="black" stroke-opacity="0.35" stroke-width="1" stroke-dasharray="6,4"/>
-  <line x1="997.811" y1="101.333" x2="997.811" y2="585" stroke="black" stroke-opacity="0.35" stroke-width="1" stroke-dasharray="6,4"/>
-  <line x1="1149.113" y1="101.333" x2="1149.113" y2="585" stroke="black" stroke-opacity="0.35" stroke-width="1" stroke-dasharray="6,4"/>
-  <line x1="1300.415" y1="101.333" x2="1300.415" y2="585" stroke="black" stroke-opacity="0.35" stroke-width="1" stroke-dasharray="6,4"/>
+  <line x1="90" y1="101.333" x2="90" y2="445" stroke="black" stroke-opacity="0.35" stroke-width="1" stroke-dasharray="6,4"/>
+  <line x1="226.032" y1="101.333" x2="226.032" y2="445" stroke="black" stroke-opacity="0.35" stroke-width="1" stroke-dasharray="6,4"/>
+  <line x1="362.064" y1="101.333" x2="362.064" y2="445" stroke="black" stroke-opacity="0.35" stroke-width="1" stroke-dasharray="6,4"/>
+  <line x1="498.095" y1="101.333" x2="498.095" y2="445" stroke="black" stroke-opacity="0.35" stroke-width="1" stroke-dasharray="6,4"/>
+  <line x1="634.127" y1="101.333" x2="634.127" y2="445" stroke="black" stroke-opacity="0.35" stroke-width="1" stroke-dasharray="6,4"/>
+  <line x1="770.159" y1="101.333" x2="770.159" y2="445" stroke="black" stroke-opacity="0.35" stroke-width="1" stroke-dasharray="6,4"/>
+  <line x1="906.191" y1="101.333" x2="906.191" y2="445" stroke="black" stroke-opacity="0.35" stroke-width="1" stroke-dasharray="6,4"/>
+  <line x1="1042.223" y1="101.333" x2="1042.223" y2="445" stroke="black" stroke-opacity="0.35" stroke-width="1" stroke-dasharray="6,4"/>
+  <line x1="1178.255" y1="101.333" x2="1178.255" y2="445" stroke="black" stroke-opacity="0.35" stroke-width="1" stroke-dasharray="6,4"/>
+  <line x1="1314.286" y1="101.333" x2="1314.286" y2="445" stroke="black" stroke-opacity="0.35" stroke-width="1" stroke-dasharray="6,4"/>
   <!-- AMARRAS Y BARCOS -->
-  <rect x="90" y="533.702" width="196.692" height="29.313" fill="#ff0000" stroke="black" stroke-width="1"/>
-  <text x="188.346" y="548.359" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="12.5" font-weight="bold">B22</text>
-  <rect x="286.692" y="533.702" width="242.083" height="29.313" fill="#ff0000" stroke="black" stroke-width="1"/>
-  <rect x="528.776" y="533.702" width="3.783" height="29.313" fill="url(#rayado)" stroke="black" stroke-width="1"/>
-  <text x="407.734" y="548.359" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="12.5" font-weight="bold">B4</text>
-  <rect x="532.558" y="533.702" width="136.172" height="29.313" fill="#ff0000" stroke="black" stroke-width="1"/>
-  <rect x="668.73" y="533.702" width="13.239" height="29.313" fill="url(#rayado)" stroke="black" stroke-width="1"/>
-  <text x="600.644" y="548.359" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="12.5" font-weight="bold">B18</text>
-  <rect x="681.969" y="533.702" width="264.778" height="29.313" fill="#ff0000" stroke="black" stroke-width="1"/>
-  <rect x="946.747" y="533.702" width="3.026" height="29.313" fill="url(#rayado)" stroke="black" stroke-width="1"/>
-  <text x="814.358" y="548.359" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="12.5" font-weight="bold">B10</text>
-  <rect x="949.773" y="533.702" width="143.737" height="29.313" fill="#ff0000" stroke="black" stroke-width="1"/>
-  <text x="1021.641" y="548.359" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="12.5" font-weight="bold">B44</text>
-  <rect x="1093.51" y="533.702" width="98.346" height="29.313" fill="#ff0000" stroke="black" stroke-width="1"/>
-  <text x="1142.683" y="548.359" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="12.5" font-weight="bold">B5</text>
-  <rect x="1191.856" y="533.702" width="90.781" height="29.313" fill="#ff0000" stroke="black" stroke-width="1"/>
-  <rect x="1282.637" y="533.702" width="15.887" height="29.313" fill="url(#rayado)" stroke="black" stroke-width="1"/>
-  <text x="1237.247" y="548.359" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="12.5" font-weight="bold">B42</text>
-  <rect x="90" y="475.076" width="113.476" height="29.313" fill="#ff0000" stroke="black" stroke-width="1"/>
-  <text x="146.738" y="489.732" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="12.5" font-weight="bold">B33</text>
-  <rect x="203.476" y="475.076" width="105.911" height="29.313" fill="#ff0000" stroke="black" stroke-width="1"/>
-  <text x="256.432" y="489.732" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="12.5" font-weight="bold">B21</text>
-  <rect x="309.388" y="475.076" width="249.648" height="29.313" fill="#ff0000" stroke="black" stroke-width="1"/>
-  <text x="434.212" y="489.732" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="12.5" font-weight="bold">B12</text>
-  <rect x="559.036" y="475.076" width="287.474" height="29.313" fill="#ff0000" stroke="black" stroke-width="1"/>
-  <text x="702.773" y="489.732" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="12.5" font-weight="bold">B31</text>
-  <rect x="846.51" y="475.076" width="249.648" height="29.313" fill="#ff0000" stroke="black" stroke-width="1"/>
-  <text x="971.334" y="489.732" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="12.5" font-weight="bold">B36</text>
-  <rect x="1096.158" y="475.076" width="181.562" height="29.313" fill="#ff0000" stroke="black" stroke-width="1"/>
-  <rect x="1277.72" y="475.076" width="20.804" height="29.313" fill="url(#rayado)" stroke="black" stroke-width="1"/>
-  <text x="1186.939" y="489.732" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="12.5" font-weight="bold">B48</text>
-  <rect x="90" y="416.449" width="287.474" height="29.313" fill="#ff0000" stroke="black" stroke-width="1"/>
-  <rect x="377.474" y="416.449" width="4.917" height="29.313" fill="url(#rayado)" stroke="black" stroke-width="1"/>
-  <text x="233.737" y="431.106" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="12.5" font-weight="bold">B9</text>
-  <rect x="382.391" y="416.449" width="105.911" height="29.313" fill="#ff0000" stroke="black" stroke-width="1"/>
-  <rect x="488.302" y="416.449" width="1.891" height="29.313" fill="url(#rayado)" stroke="black" stroke-width="1"/>
-  <text x="435.347" y="431.106" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="12.5" font-weight="bold">B2</text>
-  <rect x="490.194" y="416.449" width="136.172" height="29.313" fill="#ff0000" stroke="black" stroke-width="1"/>
-  <rect x="626.365" y="416.449" width="3.404" height="29.313" fill="url(#rayado)" stroke="black" stroke-width="1"/>
-  <text x="558.279" y="431.106" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="12.5" font-weight="bold">B13</text>
-  <rect x="629.77" y="416.449" width="249.648" height="29.313" fill="#ff0000" stroke="black" stroke-width="1"/>
-  <text x="754.594" y="431.106" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="12.5" font-weight="bold">B7</text>
-  <rect x="879.418" y="416.449" width="121.042" height="29.313" fill="#ff0000" stroke="black" stroke-width="1"/>
-  <text x="939.938" y="431.106" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="12.5" font-weight="bold">B29</text>
-  <rect x="1000.459" y="416.449" width="75.651" height="29.313" fill="#ffa500" stroke="black" stroke-width="1"/>
-  <rect x="1076.11" y="416.449" width="4.161" height="29.313" fill="url(#rayado)" stroke="black" stroke-width="1"/>
-  <text x="1038.285" y="431.106" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="12.5" font-weight="bold">B25</text>
-  <rect x="1080.271" y="416.449" width="219.388" height="29.313" fill="#ff0000" stroke="black" stroke-width="1"/>
-  <text x="1189.965" y="431.106" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="12.5" font-weight="bold">B30</text>
-  <rect x="90" y="357.823" width="279.909" height="29.313" fill="#ff0000" stroke="black" stroke-width="1"/>
-  <rect x="369.909" y="357.823" width="12.482" height="29.313" fill="url(#rayado)" stroke="black" stroke-width="1"/>
-  <text x="229.954" y="372.48" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="12.5" font-weight="bold">B39</text>
-  <rect x="382.391" y="357.823" width="128.607" height="29.313" fill="#ff0000" stroke="black" stroke-width="1"/>
-  <text x="446.694" y="372.48" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="12.5" font-weight="bold">B8</text>
-  <rect x="510.998" y="357.823" width="181.562" height="29.313" fill="#ff0000" stroke="black" stroke-width="1"/>
-  <text x="601.779" y="372.48" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="12.5" font-weight="bold">B15</text>
-  <rect x="692.56" y="357.823" width="257.213" height="29.313" fill="#ff0000" stroke="black" stroke-width="1"/>
-  <text x="821.166" y="372.48" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="12.5" font-weight="bold">B43</text>
-  <rect x="949.773" y="357.823" width="196.692" height="29.313" fill="#ff0000" stroke="black" stroke-width="1"/>
-  <text x="1048.119" y="372.48" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="12.5" font-weight="bold">B38</text>
-  <rect x="1146.466" y="357.823" width="143.737" height="29.313" fill="#ff0000" stroke="black" stroke-width="1"/>
-  <rect x="1290.202" y="357.823" width="8.322" height="29.313" fill="url(#rayado)" stroke="black" stroke-width="1"/>
-  <text x="1218.334" y="372.48" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="12.5" font-weight="bold">B49</text>
-  <rect x="90" y="299.197" width="128.607" height="29.313" fill="#ff0000" stroke="black" stroke-width="1"/>
-  <text x="154.303" y="313.854" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="12.5" font-weight="bold">B19</text>
-  <rect x="218.607" y="299.197" width="272.343" height="29.313" fill="#ff0000" stroke="black" stroke-width="1"/>
-  <text x="354.778" y="313.854" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="12.5" font-weight="bold">B28</text>
-  <rect x="490.95" y="299.197" width="181.562" height="29.313" fill="#ff0000" stroke="black" stroke-width="1"/>
-  <rect x="672.512" y="299.197" width="9.456" height="29.313" fill="url(#rayado)" stroke="black" stroke-width="1"/>
-  <text x="581.731" y="313.854" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="12.5" font-weight="bold">B11</text>
-  <rect x="681.969" y="299.197" width="264.778" height="29.313" fill="#ff0000" stroke="black" stroke-width="1"/>
-  <rect x="946.747" y="299.197" width="3.026" height="29.313" fill="url(#rayado)" stroke="black" stroke-width="1"/>
-  <text x="814.358" y="313.854" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="12.5" font-weight="bold">B14</text>
-  <rect x="949.773" y="299.197" width="181.562" height="29.313" fill="#ff0000" stroke="black" stroke-width="1"/>
-  <text x="1040.554" y="313.854" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="12.5" font-weight="bold">B45</text>
-  <rect x="1131.335" y="299.197" width="166.432" height="29.313" fill="#ff0000" stroke="black" stroke-width="1"/>
-  <rect x="1297.767" y="299.197" width="0.757" height="29.313" fill="url(#rayado)" stroke="black" stroke-width="1"/>
-  <text x="1214.551" y="313.854" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="12.5" font-weight="bold">B32</text>
-  <rect x="90" y="240.571" width="189.127" height="29.313" fill="#ff0000" stroke="black" stroke-width="1"/>
-  <text x="184.564" y="255.227" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="12.5" font-weight="bold">B1</text>
-  <rect x="279.127" y="240.571" width="257.213" height="29.313" fill="#ff0000" stroke="black" stroke-width="1"/>
-  <text x="407.734" y="255.227" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="12.5" font-weight="bold">B35</text>
-  <rect x="536.341" y="240.571" width="105.911" height="29.313" fill="#ff0000" stroke="black" stroke-width="1"/>
-  <text x="589.296" y="255.227" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="12.5" font-weight="bold">B47</text>
-  <rect x="642.252" y="240.571" width="75.651" height="29.313" fill="#ffa500" stroke="black" stroke-width="1"/>
-  <text x="680.077" y="255.227" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="12.5" font-weight="bold">B41</text>
-  <rect x="717.903" y="240.571" width="272.343" height="29.313" fill="#ff0000" stroke="black" stroke-width="1"/>
-  <text x="854.075" y="255.227" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="12.5" font-weight="bold">B17</text>
-  <rect x="990.246" y="240.571" width="249.648" height="29.313" fill="#ff0000" stroke="black" stroke-width="1"/>
-  <rect x="1239.894" y="240.571" width="1.891" height="29.313" fill="url(#rayado)" stroke="black" stroke-width="1"/>
-  <text x="1115.07" y="255.227" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="12.5" font-weight="bold">B27</text>
-  <rect x="90" y="181.944" width="128.607" height="29.313" fill="#ff0000" stroke="black" stroke-width="1"/>
-  <text x="154.303" y="196.601" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="12.5" font-weight="bold">B23</text>
-  <rect x="218.607" y="181.944" width="158.867" height="29.313" fill="#ff0000" stroke="black" stroke-width="1"/>
-  <rect x="377.474" y="181.944" width="4.917" height="29.313" fill="url(#rayado)" stroke="black" stroke-width="1"/>
-  <text x="298.04" y="196.601" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="12.5" font-weight="bold">B26</text>
-  <rect x="382.391" y="181.944" width="295.039" height="29.313" fill="#ff0000" stroke="black" stroke-width="1"/>
-  <rect x="677.43" y="181.944" width="4.539" height="29.313" fill="url(#rayado)" stroke="black" stroke-width="1"/>
-  <text x="529.91" y="196.601" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="12.5" font-weight="bold">B40</text>
-  <rect x="681.969" y="181.944" width="264.778" height="29.313" fill="#ff0000" stroke="black" stroke-width="1"/>
-  <rect x="946.747" y="181.944" width="3.026" height="29.313" fill="url(#rayado)" stroke="black" stroke-width="1"/>
-  <text x="814.358" y="196.601" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="12.5" font-weight="bold">B3</text>
-  <rect x="949.773" y="181.944" width="234.518" height="29.313" fill="#ff0000" stroke="black" stroke-width="1"/>
-  <text x="1067.032" y="196.601" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="12.5" font-weight="bold">B37</text>
-  <rect x="1184.291" y="181.944" width="121.042" height="29.313" fill="#ff0000" stroke="black" stroke-width="1"/>
-  <text x="1244.812" y="196.601" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="12.5" font-weight="bold">B46</text>
-  <rect x="90" y="123.318" width="219.388" height="29.313" fill="#ff0000" stroke="black" stroke-width="1"/>
-  <text x="199.694" y="137.975" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="12.5" font-weight="bold">B6</text>
-  <rect x="309.388" y="123.318" width="249.648" height="29.313" fill="#ff0000" stroke="black" stroke-width="1"/>
-  <text x="434.212" y="137.975" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="12.5" font-weight="bold">B50</text>
-  <rect x="559.036" y="123.318" width="121.042" height="29.313" fill="#ff0000" stroke="black" stroke-width="1"/>
-  <rect x="680.077" y="123.318" width="1.891" height="29.313" fill="url(#rayado)" stroke="black" stroke-width="1"/>
-  <text x="619.557" y="137.975" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="12.5" font-weight="bold">B20</text>
-  <rect x="681.969" y="123.318" width="151.302" height="29.313" fill="#ff0000" stroke="black" stroke-width="1"/>
-  <rect x="833.271" y="123.318" width="12.104" height="29.313" fill="url(#rayado)" stroke="black" stroke-width="1"/>
-  <text x="757.62" y="137.975" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="12.5" font-weight="bold">B16</text>
-  <rect x="845.375" y="123.318" width="257.213" height="29.313" fill="#ff0000" stroke="black" stroke-width="1"/>
-  <rect x="1102.588" y="123.318" width="23.452" height="29.313" fill="url(#rayado)" stroke="black" stroke-width="1"/>
-  <text x="973.981" y="137.975" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="12.5" font-weight="bold">B34</text>
-  <rect x="1126.04" y="123.318" width="166.432" height="29.313" fill="#ff0000" stroke="black" stroke-width="1"/>
-  <rect x="1292.472" y="123.318" width="6.052" height="29.313" fill="url(#rayado)" stroke="black" stroke-width="1"/>
-  <text x="1209.256" y="137.975" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="12.5" font-weight="bold">B24</text>
+  <rect x="90" y="394.665" width="74.818" height="34.714" fill="#ff0000" stroke="black" stroke-width="1"/>
+  <rect x="164.818" y="394.665" width="6.802" height="34.714" fill="url(#rayado)" stroke="black" stroke-width="1"/>
+  <text x="127.409" y="412.022" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="12.5" font-weight="bold">B4</text>
+  <rect x="171.619" y="394.665" width="40.81" height="34.714" fill="#ffa500" stroke="black" stroke-width="1"/>
+  <rect x="212.429" y="394.665" width="40.81" height="34.714" fill="url(#rayado)" stroke="black" stroke-width="1"/>
+  <text x="192.024" y="412.022" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="12.5" font-weight="bold">B8</text>
+  <rect x="253.238" y="394.665" width="163.238" height="34.714" fill="#ff0000" stroke="black" stroke-width="1"/>
+  <text x="334.857" y="412.022" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="12.5" font-weight="bold">B6</text>
+  <rect x="416.476" y="394.665" width="136.032" height="34.714" fill="#ff0000" stroke="black" stroke-width="1"/>
+  <rect x="552.508" y="394.665" width="27.206" height="34.714" fill="url(#rayado)" stroke="black" stroke-width="1"/>
+  <text x="484.492" y="412.022" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="12.5" font-weight="bold">B16</text>
+  <rect x="90" y="325.237" width="102.024" height="34.714" fill="#ff0000" stroke="black" stroke-width="1"/>
+  <rect x="192.024" y="325.237" width="61.214" height="34.714" fill="url(#rayado)" stroke="black" stroke-width="1"/>
+  <text x="141.012" y="342.594" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="12.5" font-weight="bold">B7</text>
+  <rect x="253.238" y="325.237" width="34.008" height="34.714" fill="#ffd700" stroke="black" stroke-width="1"/>
+  <rect x="287.246" y="325.237" width="47.611" height="34.714" fill="url(#rayado)" stroke="black" stroke-width="1"/>
+  <text x="270.242" y="342.594" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="12.5" font-weight="bold">B13</text>
+  <rect x="334.857" y="325.237" width="34.008" height="34.714" fill="#ffd700" stroke="black" stroke-width="1"/>
+  <rect x="368.865" y="325.237" width="47.611" height="34.714" fill="url(#rayado)" stroke="black" stroke-width="1"/>
+  <text x="351.861" y="342.594" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="12.5" font-weight="bold">B9</text>
+  <rect x="416.476" y="325.237" width="47.611" height="34.714" fill="#ffa500" stroke="black" stroke-width="1"/>
+  <rect x="464.088" y="325.237" width="34.008" height="34.714" fill="url(#rayado)" stroke="black" stroke-width="1"/>
+  <text x="440.282" y="342.594" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="12.5" font-weight="bold">B3</text>
+  <rect x="498.095" y="325.237" width="163.238" height="34.714" fill="#ff0000" stroke="black" stroke-width="1"/>
+  <text x="579.715" y="342.594" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="12.5" font-weight="bold">B17</text>
+  <rect x="90" y="255.81" width="95.222" height="34.714" fill="#ff0000" stroke="black" stroke-width="1"/>
+  <rect x="185.222" y="255.81" width="68.016" height="34.714" fill="url(#rayado)" stroke="black" stroke-width="1"/>
+  <text x="137.611" y="273.167" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="12.5" font-weight="bold">B12</text>
+  <rect x="253.238" y="255.81" width="149.635" height="34.714" fill="#ff0000" stroke="black" stroke-width="1"/>
+  <rect x="402.873" y="255.81" width="13.603" height="34.714" fill="url(#rayado)" stroke="black" stroke-width="1"/>
+  <text x="328.056" y="273.167" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="12.5" font-weight="bold">B5</text>
+  <rect x="416.476" y="255.81" width="129.23" height="34.714" fill="#ff0000" stroke="black" stroke-width="1"/>
+  <rect x="545.707" y="255.81" width="34.008" height="34.714" fill="url(#rayado)" stroke="black" stroke-width="1"/>
+  <text x="481.091" y="273.167" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="12.5" font-weight="bold">B18</text>
+  <rect x="90" y="186.382" width="34.008" height="34.714" fill="#ffd700" stroke="black" stroke-width="1"/>
+  <rect x="124.008" y="186.382" width="47.611" height="34.714" fill="url(#rayado)" stroke="black" stroke-width="1"/>
+  <text x="107.004" y="203.739" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="12.5" font-weight="bold">B15</text>
+  <rect x="171.619" y="186.382" width="149.635" height="34.714" fill="#ff0000" stroke="black" stroke-width="1"/>
+  <rect x="321.254" y="186.382" width="13.603" height="34.714" fill="url(#rayado)" stroke="black" stroke-width="1"/>
+  <text x="246.437" y="203.739" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="12.5" font-weight="bold">B10</text>
+  <rect x="334.857" y="186.382" width="122.429" height="34.714" fill="#ff0000" stroke="black" stroke-width="1"/>
+  <rect x="457.286" y="186.382" width="40.81" height="34.714" fill="url(#rayado)" stroke="black" stroke-width="1"/>
+  <text x="396.072" y="203.739" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="12.5" font-weight="bold">B1</text>
+  <rect x="498.095" y="186.382" width="61.214" height="34.714" fill="#ffa500" stroke="black" stroke-width="1"/>
+  <rect x="559.31" y="186.382" width="20.405" height="34.714" fill="url(#rayado)" stroke="black" stroke-width="1"/>
+  <text x="528.703" y="203.739" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="12.5" font-weight="bold">B19</text>
+  <rect x="90" y="116.955" width="47.611" height="34.714" fill="#ffa500" stroke="black" stroke-width="1"/>
+  <rect x="137.611" y="116.955" width="34.008" height="34.714" fill="url(#rayado)" stroke="black" stroke-width="1"/>
+  <text x="113.806" y="134.311" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="12.5" font-weight="bold">B2</text>
+  <rect x="171.619" y="116.955" width="136.032" height="34.714" fill="#ff0000" stroke="black" stroke-width="1"/>
+  <rect x="307.651" y="116.955" width="27.206" height="34.714" fill="url(#rayado)" stroke="black" stroke-width="1"/>
+  <text x="239.635" y="134.311" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="12.5" font-weight="bold">B11</text>
+  <rect x="334.857" y="116.955" width="129.23" height="34.714" fill="#ff0000" stroke="black" stroke-width="1"/>
+  <rect x="464.088" y="116.955" width="34.008" height="34.714" fill="url(#rayado)" stroke="black" stroke-width="1"/>
+  <text x="399.472" y="134.311" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="12.5" font-weight="bold">B14</text>
+  <rect x="498.095" y="116.955" width="34.008" height="34.714" fill="#ffd700" stroke="black" stroke-width="1"/>
+  <rect x="532.103" y="116.955" width="47.611" height="34.714" fill="url(#rayado)" stroke="black" stroke-width="1"/>
+  <text x="515.099" y="134.311" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="12.5" font-weight="bold">B20</text>
   <!-- EJES -->
-  <rect x="90" y="101.333" width="1290" height="483.667" fill="none" stroke="black" stroke-width="1"/>
-  <line x1="90" y1="585" x2="90" y2="589" stroke="black" stroke-width="1"/>
-  <text x="90" y="603" text-anchor="middle" font-family="sans-serif" font-size="13.889">0</text>
-  <line x1="241.302" y1="585" x2="241.302" y2="589" stroke="black" stroke-width="1"/>
-  <text x="241.302" y="603" text-anchor="middle" font-family="sans-serif" font-size="13.889">20</text>
-  <line x1="392.604" y1="585" x2="392.604" y2="589" stroke="black" stroke-width="1"/>
-  <text x="392.604" y="603" text-anchor="middle" font-family="sans-serif" font-size="13.889">40</text>
-  <line x1="543.906" y1="585" x2="543.906" y2="589" stroke="black" stroke-width="1"/>
-  <text x="543.906" y="603" text-anchor="middle" font-family="sans-serif" font-size="13.889">60</text>
-  <line x1="695.208" y1="585" x2="695.208" y2="589" stroke="black" stroke-width="1"/>
-  <text x="695.208" y="603" text-anchor="middle" font-family="sans-serif" font-size="13.889">80</text>
-  <line x1="846.51" y1="585" x2="846.51" y2="589" stroke="black" stroke-width="1"/>
-  <text x="846.51" y="603" text-anchor="middle" font-family="sans-serif" font-size="13.889">100</text>
-  <line x1="997.811" y1="585" x2="997.811" y2="589" stroke="black" stroke-width="1"/>
-  <text x="997.811" y="603" text-anchor="middle" font-family="sans-serif" font-size="13.889">120</text>
-  <line x1="1149.113" y1="585" x2="1149.113" y2="589" stroke="black" stroke-width="1"/>
-  <text x="1149.113" y="603" text-anchor="middle" font-family="sans-serif" font-size="13.889">140</text>
-  <line x1="1300.415" y1="585" x2="1300.415" y2="589" stroke="black" stroke-width="1"/>
-  <text x="1300.415" y="603" text-anchor="middle" font-family="sans-serif" font-size="13.889">160</text>
-  <line x1="86" y1="548.359" x2="90" y2="548.359" stroke="black" stroke-width="1"/>
-  <text x="82" y="548.359" text-anchor="end" dominant-baseline="central" font-family="sans-serif" font-size="13.889">Amarra 1</text>
-  <line x1="86" y1="489.732" x2="90" y2="489.732" stroke="black" stroke-width="1"/>
-  <text x="82" y="489.732" text-anchor="end" dominant-baseline="central" font-family="sans-serif" font-size="13.889">Amarra 2</text>
-  <line x1="86" y1="431.106" x2="90" y2="431.106" stroke="black" stroke-width="1"/>
-  <text x="82" y="431.106" text-anchor="end" dominant-baseline="central" font-family="sans-serif" font-size="13.889">Amarra 3</text>
-  <line x1="86" y1="372.48" x2="90" y2="372.48" stroke="black" stroke-width="1"/>
-  <text x="82" y="372.48" text-anchor="end" dominant-baseline="central" font-family="sans-serif" font-size="13.889">Amarra 4</text>
-  <line x1="86" y1="313.854" x2="90" y2="313.854" stroke="black" stroke-width="1"/>
-  <text x="82" y="313.854" text-anchor="end" dominant-baseline="central" font-family="sans-serif" font-size="13.889">Amarra 5</text>
-  <line x1="86" y1="255.227" x2="90" y2="255.227" stroke="black" stroke-width="1"/>
-  <text x="82" y="255.227" text-anchor="end" dominant-baseline="central" font-family="sans-serif" font-size="13.889">Amarra 6</text>
-  <line x1="86" y1="196.601" x2="90" y2="196.601" stroke="black" stroke-width="1"/>
-  <text x="82" y="196.601" text-anchor="end" dominant-baseline="central" font-family="sans-serif" font-size="13.889">Amarra 7</text>
-  <line x1="86" y1="137.975" x2="90" y2="137.975" stroke="black" stroke-width="1"/>
-  <text x="82" y="137.975" text-anchor="end" dominant-baseline="central" font-family="sans-serif" font-size="13.889">Amarra 8</text>
-  <text x="735" y="626" text-anchor="middle" font-family="sans-serif" font-size="13.889">Tiempo</text>
-  <text x="18" y="343.167" transform="rotate(-90 18 343.167)" text-anchor="middle" font-family="sans-serif" font-size="13.889">Amarras</text>
+  <rect x="90" y="101.333" width="1290" height="343.667" fill="none" stroke="black" stroke-width="1"/>
+  <line x1="90" y1="445" x2="90" y2="449" stroke="black" stroke-width="1"/>
+  <text x="90" y="463" text-anchor="middle" font-family="sans-serif" font-size="13.889">0</text>
+  <line x1="226.032" y1="445" x2="226.032" y2="449" stroke="black" stroke-width="1"/>
+  <text x="226.032" y="463" text-anchor="middle" font-family="sans-serif" font-size="13.889">20</text>
+  <line x1="362.064" y1="445" x2="362.064" y2="449" stroke="black" stroke-width="1"/>
+  <text x="362.064" y="463" text-anchor="middle" font-family="sans-serif" font-size="13.889">40</text>
+  <line x1="498.095" y1="445" x2="498.095" y2="449" stroke="black" stroke-width="1"/>
+  <text x="498.095" y="463" text-anchor="middle" font-family="sans-serif" font-size="13.889">60</text>
+  <line x1="634.127" y1="445" x2="634.127" y2="449" stroke="black" stroke-width="1"/>
+  <text x="634.127" y="463" text-anchor="middle" font-family="sans-serif" font-size="13.889">80</text>
+  <line x1="770.159" y1="445" x2="770.159" y2="449" stroke="black" stroke-width="1"/>
+  <text x="770.159" y="463" text-anchor="middle" font-family="sans-serif" font-size="13.889">100</text>
+  <line x1="906.191" y1="445" x2="906.191" y2="449" stroke="black" stroke-width="1"/>
+  <text x="906.191" y="463" text-anchor="middle" font-family="sans-serif" font-size="13.889">120</text>
+  <line x1="1042.223" y1="445" x2="1042.223" y2="449" stroke="black" stroke-width="1"/>
+  <text x="1042.223" y="463" text-anchor="middle" font-family="sans-serif" font-size="13.889">140</text>
+  <line x1="1178.255" y1="445" x2="1178.255" y2="449" stroke="black" stroke-width="1"/>
+  <text x="1178.255" y="463" text-anchor="middle" font-family="sans-serif" font-size="13.889">160</text>
+  <line x1="1314.286" y1="445" x2="1314.286" y2="449" stroke="black" stroke-width="1"/>
+  <text x="1314.286" y="463" text-anchor="middle" font-family="sans-serif" font-size="13.889">180</text>
+  <line x1="86" y1="412.022" x2="90" y2="412.022" stroke="black" stroke-width="1"/>
+  <text x="82" y="412.022" text-anchor="end" dominant-baseline="central" font-family="sans-serif" font-size="13.889">Amarra 1</text>
+  <line x1="86" y1="342.594" x2="90" y2="342.594" stroke="black" stroke-width="1"/>
+  <text x="82" y="342.594" text-anchor="end" dominant-baseline="central" font-family="sans-serif" font-size="13.889">Amarra 2</text>
+  <line x1="86" y1="273.167" x2="90" y2="273.167" stroke="black" stroke-width="1"/>
+  <text x="82" y="273.167" text-anchor="end" dominant-baseline="central" font-family="sans-serif" font-size="13.889">Amarra 3</text>
+  <line x1="86" y1="203.739" x2="90" y2="203.739" stroke="black" stroke-width="1"/>
+  <text x="82" y="203.739" text-anchor="end" dominant-baseline="central" font-family="sans-serif" font-size="13.889">Amarra 4</text>
+  <line x1="86" y1="134.311" x2="90" y2="134.311" stroke="black" stroke-width="1"/>
+  <text x="82" y="134.311" text-anchor="end" dominant-baseline="central" font-family="sans-serif" font-size="13.889">Amarra 5</text>
+  <text x="735" y="486" text-anchor="middle" font-family="sans-serif" font-size="13.889">Tiempo</text>
+  <text x="18" y="273.167" transform="rotate(-90 18 273.167)" text-anchor="middle" font-family="sans-serif" font-size="13.889">Amarras</text>
   <text x="735" y="24" text-anchor="middle" font-family="sans-serif" font-size="16.667">Visualización del Puerto</text>
 </svg>

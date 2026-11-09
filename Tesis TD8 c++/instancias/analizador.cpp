@@ -32,6 +32,8 @@ const std::vector<std::string> METADATOS = {
     "factor",
     "duracion_barco_min",
     "duracion_barco_max",
+    "periodo_marea_min",
+    "periodo_marea_max",
     "tiempo_resolucion",
 };
 
@@ -47,6 +49,8 @@ const std::vector<std::string> COLUMNAS = {
     "factor",
     "duracion_barco_min",
     "duracion_barco_max",
+    "periodo_marea_min",
+    "periodo_marea_max",
     "tiempo_resolucion",
     "cota",
     "valor_cota_base",

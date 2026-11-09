@@ -339,9 +339,26 @@ std::string titulo_desde_metadatos(
     const std::string maximo = formato_numero(
         valor_metadato(filas, "duracion_barco_max").value_or(""));
 
-    return "Cota: " + cota + " | " + cantidad_barcos + " barcos | "
-         + cantidad_amarras + " amarras | Factor: " + factor + " | Barcos: "
-         + minimo + "–" + maximo + " h";
+    std::string titulo = "Cota: " + cota + " | " + cantidad_barcos
+                       + " barcos | " + cantidad_amarras + " amarras | Factor: "
+                       + factor + " | Barcos: " + minimo + "–" + maximo
+                       + " h";
+
+    // El periodo entre mareas solo aparece si la corrida lo uso; sin el, el
+    // titulo queda exactamente como antes.
+    const std::optional<std::string> periodo_minimo =
+        valor_metadato(filas, "periodo_marea_min");
+    const std::optional<std::string> periodo_maximo =
+        valor_metadato(filas, "periodo_marea_max");
+
+    if (periodo_minimo.has_value() && periodo_maximo.has_value())
+    {
+        titulo += " | Mareas: cada "
+                + formato_numero(periodo_minimo.value()) + "–"
+                + formato_numero(periodo_maximo.value()) + " h";
+    }
+
+    return titulo;
 }
 
 // ---------------------------------------------------------------------------
