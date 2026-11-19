@@ -52,10 +52,22 @@ FUENTES_COTAS = $(wildcard cota_inferior/*.cpp)
 OBJETOS_COTAS = $(patsubst cota_inferior/%.cpp,$(BUILD)/cota_inferior/%.o,\
                           $(FUENTES_COTAS))
 
-.PHONY: all clean experimentos
+.PHONY: all clean experimentos test test-cota-mareas
 all: solver/main generator
 
 experimentos: instancias/main generator
+
+test: test-cota-mareas
+
+test-cota-mareas: build/tests/cota_mareas_test
+	./build/tests/cota_mareas_test
+
+build/tests/cota_mareas_test: tests/cota_mareas_test.cpp \
+                               cota_inferior/cota_mareas.cpp \
+                               cota_inferior/cota_inferior.hpp
+	mkdir -p build/tests
+	$(CXX) $(CXXFLAGS) tests/cota_mareas_test.cpp \
+	       cota_inferior/cota_mareas.cpp -o $@
 
 solver/main: $(OBJETOS)
 	$(CXX) $(CXXFLAGS) $^ -o $@

@@ -207,20 +207,31 @@ std::optional<Marea> ajustar_cota_a_mareas(
 {
     const std::vector<DatoMarea> ordenadas = ordenadas_por_inicio(mareas);
 
+    // La proyeccion tambien se hace en la grilla entera y en direccion
+    // conservadora. Esto evita que una cota como 4.000000000000001 salte a la
+    // marea siguiente cuando matematicamente coincide con un extremo en 4.
+    const cota_mareas::Tiempo valor_entero =
+        cota_mareas::horas_a_tiempo_inferior(valor_cota);
+
     for (std::size_t posicion = 0; posicion < ordenadas.size(); ++posicion)
     {
         const int id_marea = std::get<0>(ordenadas[posicion]);
         const double inicio = std::get<1>(ordenadas[posicion]);
         const double fin = std::get<2>(ordenadas[posicion]);
+        const cota_mareas::Tiempo inicio_entero =
+            cota_mareas::horas_a_tiempo_inferior(inicio);
+        const cota_mareas::Tiempo fin_entero =
+            cota_mareas::horas_a_tiempo_superior(fin);
 
-        if (valor_cota <= fin)
+        if (valor_entero <= fin_entero)
         {
             Marea marea;
             marea.posicion = posicion;
             marea.id = id_marea;
             marea.inicio = inicio;
             marea.fin = fin;
-            marea.tiempo = std::max(valor_cota, inicio);
+            marea.tiempo = cota_mareas::tiempo_a_horas(
+                std::max(valor_entero, inicio_entero));
 
             return marea;
         }

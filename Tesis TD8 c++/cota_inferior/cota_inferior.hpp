@@ -15,6 +15,7 @@
 //  - El ValueError pasa a std::invalid_argument.
 
 #include <optional>
+#include <cstdint>
 #include <tuple>
 #include <utility>
 #include <vector>
@@ -97,8 +98,20 @@ bool hay_solver();
 namespace cota_mareas
 {
 
-// Una marea ya fusionada: [inicio, fin]
-using Ventana = std::pair<double, double>;
+// La cota de mareas hace toda su aritmetica en microhoras enteras. La
+// conversion es deliberadamente conservadora: duraciones e inicios se
+// redondean hacia abajo y finales hacia arriba. De esa manera cuantizar nunca
+// puede sumar un avance de marea inexistente; a lo sumo debilita la cota en
+// menos de una microhora.
+using Tiempo = std::int64_t;
+constexpr Tiempo UNIDADES_POR_HORA = 1000000;
+
+Tiempo horas_a_tiempo_inferior(double horas);
+Tiempo horas_a_tiempo_superior(double horas);
+double tiempo_a_horas(Tiempo tiempo);
+
+// Una marea ya fusionada: [inicio, fin], en microhoras.
+using Ventana = std::pair<Tiempo, Tiempo>;
 
 // Ordena las mareas por inicio y fusiona las que se tocan o se superponen.
 // Hay que fusionarlas si o si: dos mareas pegadas se comportan como una sola
@@ -110,16 +123,16 @@ std::vector<Ventana> fusionar_mareas(
 // D[r - 1] = el tramo mas largo que cubren r mareas consecutivas, medido desde
 // el inicio de la primera hasta el final de la ultima. Es creciente en r.
 // D[0] es, entonces, la marea mas larga.
-std::vector<double> umbrales(const std::vector<Ventana>& ventanas);
+std::vector<Tiempo> umbrales(const std::vector<Ventana>& ventanas);
 
 // Cuantas mareas consume como minimo un barco de tiempo de servicio p, sobre
 // todas las entradas posibles: la cantidad de umbrales D[r] menores que p.
 // Devuelve 0 si el barco entra y sale dentro de una misma marea.
-int avance_minimo(double p, const std::vector<double>& D);
+int avance_minimo(Tiempo p, const std::vector<Tiempo>& D);
 
 // Indice (desde 1) de la marea en la que sale un barco que entra en t = 0, o
 // sea el primero de su amarra. nullopt si no hay ninguna marea que le sirva.
-std::optional<int> indice_primero(double p,
+std::optional<int> indice_primero(Tiempo p,
                                   const std::vector<Ventana>& ventanas);
 
 // Para poder contar lo que pasa adentro, sin tener que recalcularlo.

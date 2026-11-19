@@ -36,6 +36,7 @@
 #include <algorithm>
 #include <cmath>
 #include <functional>
+#include <limits>
 #include <stdexcept>
 #include <string>
 
@@ -46,6 +47,55 @@
 
 namespace cota_mareas
 {
+
+namespace
+{
+
+Tiempo convertir_horas(double horas, bool hacia_arriba)
+{
+    if (!std::isfinite(horas))
+    {
+        throw std::invalid_argument(
+            "Los tiempos de la cota de mareas deben ser finitos.");
+    }
+
+    const long double escalado =
+        static_cast<long double>(horas)
+        * static_cast<long double>(UNIDADES_POR_HORA);
+    const long double entero = hacia_arriba
+        ? std::ceil(escalado)
+        : std::floor(escalado);
+
+    // Se deja margen para poder restar inicio a fin sin desbordar.
+    const long double limite = static_cast<long double>(
+        std::numeric_limits<Tiempo>::max() / 4);
+
+    if (entero < -limite || entero > limite)
+    {
+        throw std::overflow_error(
+            "Un tiempo queda fuera del rango entero de la cota de mareas.");
+    }
+
+    return static_cast<Tiempo>(entero);
+}
+
+} // namespace
+
+Tiempo horas_a_tiempo_inferior(double horas)
+{
+    return convertir_horas(horas, false);
+}
+
+Tiempo horas_a_tiempo_superior(double horas)
+{
+    return convertir_horas(horas, true);
+}
+
+double tiempo_a_horas(Tiempo tiempo)
+{
+    return static_cast<double>(tiempo)
+         / static_cast<double>(UNIDADES_POR_HORA);
+}
 
 // ---------------------------------------------------------------------------
 // Preparacion de las mareas
@@ -59,12 +109,16 @@ std::vector<Ventana> fusionar_mareas(
 
     for (const std::tuple<int, double, double>& marea : mareas)
     {
-        const double inicio = std::get<1>(marea);
-        const double fin = std::get<2>(marea);
+        const double inicio_horas = std::get<1>(marea);
+        const double fin_horas = std::get<2>(marea);
 
-        if (fin >= inicio)
+        if (fin_horas >= inicio_horas)
         {
-            ventanas.push_back(std::make_pair(inicio, fin));
+            // Expandir la ventana es la direccion segura para una cota
+            // inferior: nunca fuerza un avance de marea adicional.
+            ventanas.push_back(std::make_pair(
+                horas_a_tiempo_inferior(inicio_horas),
+                horas_a_tiempo_superior(fin_horas)));
         }
     }
 
@@ -89,22 +143,23 @@ std::vector<Ventana> fusionar_mareas(
     return fusionadas;
 }
 
-std::vector<double> umbrales(const std::vector<Ventana>& ventanas)
+std::vector<Tiempo> umbrales(const std::vector<Ventana>& ventanas)
 {
     const std::size_t cantidad = ventanas.size();
 
-    std::vector<double> D;
+    std::vector<Tiempo> D;
     D.reserve(cantidad);
 
     // D[r - 1] = max sobre k de (fin de la marea k + r - 1) - (inicio de la k)
     for (std::size_t r = 1; r <= cantidad; ++r)
     {
-        double mayor = 0.0;
+        Tiempo mayor = 0;
         bool primero = true;
 
         for (std::size_t k = 0; k + r <= cantidad; ++k)
         {
-            const double tramo = ventanas[k + r - 1].second - ventanas[k].first;
+            const Tiempo tramo =
+                ventanas[k + r - 1].second - ventanas[k].first;
 
             if (primero || tramo > mayor)
             {
@@ -119,17 +174,17 @@ std::vector<double> umbrales(const std::vector<Ventana>& ventanas)
     return D;
 }
 
-int avance_minimo(double p, const std::vector<double>& D)
+int avance_minimo(Tiempo p, const std::vector<Tiempo>& D)
 {
     // avance >= r  <=>  p > D[r - 1], y D es creciente, asi que alcanza con
     // contar cuantos umbrales quedaron por debajo de p
-    const std::vector<double>::const_iterator corte =
+    const std::vector<Tiempo>::const_iterator corte =
         std::lower_bound(D.begin(), D.end(), p);
 
     return static_cast<int>(corte - D.begin());
 }
 
-std::optional<int> indice_primero(double p,
+std::optional<int> indice_primero(Tiempo p,
                                   const std::vector<Ventana>& ventanas)
 {
     // Entra en t = 0, asi que sale en la primera marea cuyo final le alcanza
@@ -169,13 +224,21 @@ Avances preparar(const cota_inferior::EntradaCota& entrada)
 
     avances.ventanas = fusionar_mareas(entrada.mareas);
 
-    const std::vector<double> D = umbrales(avances.ventanas);
+    const std::vector<Tiempo> D = umbrales(avances.ventanas);
 
     bool primero = true;
 
     for (const std::pair<int, double>& barco : entrada.barcos)
     {
-        const double p = barco.second;
+        if (barco.second < 0.0)
+        {
+            throw std::invalid_argument(
+                "Los tiempos de servicio no pueden ser negativos.");
+        }
+
+        // Achicar la duracion es la direccion conservadora: si se pierde una
+        // fraccion menor que una microhora la cota puede bajar, nunca subir.
+        const Tiempo p = horas_a_tiempo_inferior(barco.second);
 
         const int a = avance_minimo(p, D);
         const std::optional<int> b = indice_primero(p, avances.ventanas);
@@ -220,7 +283,8 @@ std::optional<double> a_horas(int indice, const std::vector<Ventana>& ventanas)
         return std::nullopt;
     }
 
-    return ventanas[static_cast<std::size_t>(indice) - 1].first;
+    return tiempo_a_horas(
+        ventanas[static_cast<std::size_t>(indice) - 1].first);
 }
 
 // El reparto mas parejo posible sin resolver nada: el promedio redondeado
@@ -404,14 +468,16 @@ std::optional<double> calcular(const cota_inferior::EntradaCota& entrada,
     if (detalle != nullptr)
     {
         detalle->mareas_fusionadas = avances.ventanas.size();
-        detalle->marea_mas_larga = 0.0;
+        Tiempo marea_mas_larga = 0;
 
         for (const Ventana& ventana : avances.ventanas)
         {
-            detalle->marea_mas_larga =
-                std::max(detalle->marea_mas_larga,
+            marea_mas_larga =
+                std::max(marea_mas_larga,
                          ventana.second - ventana.first);
         }
+
+        detalle->marea_mas_larga = tiempo_a_horas(marea_mas_larga);
 
         detalle->suma_avances = avances.suma;
         detalle->correccion_primero = avances.correccion;
