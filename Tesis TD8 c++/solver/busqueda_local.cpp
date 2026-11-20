@@ -3,6 +3,9 @@
 #include <algorithm>
 #include <cmath>
 #include <functional>
+#include <map>
+#include <set>
+#include <sstream>
 #include <stdexcept>
 
 // ---------------------------------------------------------------------------
@@ -119,6 +122,68 @@ static void aplicar_movimiento(const PuertoPtr& puerto,
 static void aplicar_estado(const AmarraPtr& amarra,
                            const EstadoAmarra& estado);
 
+struct PresupuestoEvaluaciones
+{
+    std::optional<long long> maximo;
+    long long usadas = 0;
+
+    bool consumir()
+    {
+        if (maximo.has_value() && usadas >= maximo.value())
+        {
+            return false;
+        }
+
+        ++usadas;
+        return true;
+    }
+
+    bool agotado() const
+    {
+        return maximo.has_value() && usadas >= maximo.value();
+    }
+};
+
+using ClaveSalida = std::pair<const Amarra*, const Barco*>;
+using CacheSalidas =
+    std::map<ClaveSalida, std::optional<EstadoAmarra>>;
+
+static const std::optional<EstadoAmarra>& salida_cacheada(
+    CacheSalidas& cache,
+    const AmarraPtr& amarra,
+    const BarcoPtr& barco)
+{
+    const ClaveSalida clave(amarra.get(), barco.get());
+    const auto encontrada = cache.find(clave);
+
+    if (encontrada != cache.end())
+    {
+        return encontrada->second;
+    }
+
+    return cache.emplace(clave, estado_sin_barco(amarra, barco))
+        .first->second;
+}
+
+static std::string clave_estado(const PuertoPtr& puerto)
+{
+    std::ostringstream clave;
+
+    for (const AmarraPtr& amarra : puerto->amarras)
+    {
+        clave << amarra->ID << ':';
+
+        for (const BarcoPtr& barco : amarra->barcos)
+        {
+            clave << barco->ID << ',';
+        }
+
+        clave << ';';
+    }
+
+    return clave.str();
+}
+
 // ---------------------------------------------------------------------------
 // evaluar_solucion
 // ---------------------------------------------------------------------------
@@ -213,7 +278,54 @@ std::optional<ResultadoConsulta> consulta_relocate(
 // buscar_mejor_relocate
 // ---------------------------------------------------------------------------
 
-std::optional<Movimiento> buscar_mejor_relocate(const PuertoPtr& puerto)
+static std::optional<ResultadoConsulta> consulta_relocate_cacheada(
+    const PuertoPtr& puerto,
+    const AmarraPtr& amarra_origen,
+    const EstadoAmarra& estado_origen,
+    const BarcoPtr& barco,
+    const AmarraPtr& amarra_destino,
+    std::size_t posicion_destino,
+    PresupuestoEvaluaciones* presupuesto)
+{
+    if (presupuesto != nullptr && !presupuesto->consumir())
+    {
+        return std::nullopt;
+    }
+
+    std::optional<ResultadoEntrada> entrada =
+        amarra_destino->calcular_entrada(barco, posicion_destino);
+
+    if (!entrada.has_value())
+    {
+        return std::nullopt;
+    }
+
+    EstadoAmarra estado_destino;
+    estado_destino.barcos = amarra_destino->barcos;
+    estado_destino.barcos.insert(
+        estado_destino.barcos.begin()
+            + static_cast<std::ptrdiff_t>(posicion_destino),
+        barco);
+    estado_destino.tiempo_total = entrada->tiempo_total;
+    estado_destino.tiempo_desperdiciado = entrada->tiempo_desperdiciado;
+    estado_destino.tiempo_barco = entrada->tiempo_barco;
+
+    ResultadoConsulta resultado;
+    resultado.estado_1 = estado_origen;
+    resultado.estado_2 = estado_destino;
+    resultado.evaluacion = evaluar_reemplazos(
+        puerto,
+        amarra_origen,
+        resultado.estado_1,
+        amarra_destino,
+        resultado.estado_2);
+
+    return resultado;
+}
+
+static std::optional<Movimiento> buscar_mejor_relocate_con_presupuesto(
+    const PuertoPtr& puerto,
+    PresupuestoEvaluaciones* presupuesto)
 {
     if (puerto->amarras.size() < 2)
     {
@@ -224,6 +336,7 @@ std::optional<Movimiento> buscar_mejor_relocate(const PuertoPtr& puerto)
     double tmax = evaluacion_actual.tiempos[0];
 
     std::optional<Movimiento> mejor_movimiento = std::nullopt;
+    CacheSalidas cache_salidas;
 
     for (const AmarraPtr& amarra_origen : puerto->amarras)
     {
@@ -238,6 +351,14 @@ std::optional<Movimiento> buscar_mejor_relocate(const PuertoPtr& puerto)
 
         for (const BarcoPtr& barco : barcos_origen)
         {
+            const std::optional<EstadoAmarra>& estado_origen =
+                salida_cacheada(cache_salidas, amarra_origen, barco);
+
+            if (!estado_origen.has_value())
+            {
+                continue;
+            }
+
             for (const AmarraPtr& amarra_destino : puerto->amarras)
             {
                 if (amarra_destino == amarra_origen)
@@ -250,12 +371,20 @@ std::optional<Movimiento> buscar_mejor_relocate(const PuertoPtr& puerto)
                      ++posicion)
                 {
                     std::optional<ResultadoConsulta> resultado =
-                        consulta_relocate(
+                        consulta_relocate_cacheada(
                             puerto,
                             amarra_origen,
+                            estado_origen.value(),
                             barco,
                             amarra_destino,
-                            posicion);
+                            posicion,
+                            presupuesto);
+
+                    if (presupuesto != nullptr && presupuesto->agotado()
+                        && !resultado.has_value())
+                    {
+                        return mejor_movimiento;
+                    }
 
                     if (!resultado.has_value())
                     {
@@ -281,12 +410,22 @@ std::optional<Movimiento> buscar_mejor_relocate(const PuertoPtr& puerto)
 
                         mejor_movimiento = movimiento;
                     }
+
+                    if (presupuesto != nullptr && presupuesto->agotado())
+                    {
+                        return mejor_movimiento;
+                    }
                 }
             }
         }
     }
 
     return mejor_movimiento;
+}
+
+std::optional<Movimiento> buscar_mejor_relocate(const PuertoPtr& puerto)
+{
+    return buscar_mejor_relocate_con_presupuesto(puerto, nullptr);
 }
 
 // ---------------------------------------------------------------------------
@@ -378,7 +517,94 @@ std::optional<ResultadoConsulta> consulta_swap(const PuertoPtr& puerto,
 // buscar_mejor_swap
 // ---------------------------------------------------------------------------
 
-std::optional<Movimiento> buscar_mejor_swap(const PuertoPtr& puerto)
+static std::optional<ResultadoConsulta> consulta_swap_cacheada(
+    const PuertoPtr& puerto,
+    const AmarraPtr& amarra_1,
+    const EstadoAmarra& estado_1_sin_barco,
+    const BarcoPtr& barco_1,
+    const AmarraPtr& amarra_2,
+    const EstadoAmarra& estado_2_sin_barco,
+    const BarcoPtr& barco_2,
+    PresupuestoEvaluaciones* presupuesto)
+{
+    std::vector<std::optional<EstadoAmarra>> inserciones_1;
+    std::vector<std::optional<EstadoAmarra>> inserciones_2;
+
+    inserciones_1.reserve(estado_1_sin_barco.barcos.size() + 1);
+    inserciones_2.reserve(estado_2_sin_barco.barcos.size() + 1);
+
+    for (std::size_t posicion = 0;
+         posicion <= estado_1_sin_barco.barcos.size();
+         ++posicion)
+    {
+        if (presupuesto != nullptr && !presupuesto->consumir())
+        {
+            return std::nullopt;
+        }
+
+        inserciones_1.push_back(insertar_en_estado(
+            amarra_1, estado_1_sin_barco, barco_2, posicion));
+    }
+
+    for (std::size_t posicion = 0;
+         posicion <= estado_2_sin_barco.barcos.size();
+         ++posicion)
+    {
+        if (presupuesto != nullptr && !presupuesto->consumir())
+        {
+            return std::nullopt;
+        }
+
+        inserciones_2.push_back(insertar_en_estado(
+            amarra_2, estado_2_sin_barco, barco_1, posicion));
+    }
+
+    std::optional<ResultadoConsulta> mejor_resultado = std::nullopt;
+
+    for (const std::optional<EstadoAmarra>& estado_1 : inserciones_1)
+    {
+        if (!estado_1.has_value())
+        {
+            continue;
+        }
+
+        for (const std::optional<EstadoAmarra>& estado_2 : inserciones_2)
+        {
+            if (!estado_2.has_value())
+            {
+                continue;
+            }
+
+            if (presupuesto != nullptr && !presupuesto->consumir())
+            {
+                return mejor_resultado;
+            }
+
+            Evaluacion evaluacion = evaluar_reemplazos(
+                puerto,
+                amarra_1,
+                estado_1.value(),
+                amarra_2,
+                estado_2.value());
+
+            if (!mejor_resultado.has_value()
+                || evaluacion < mejor_resultado->evaluacion)
+            {
+                ResultadoConsulta resultado;
+                resultado.evaluacion = evaluacion;
+                resultado.estado_1 = estado_1.value();
+                resultado.estado_2 = estado_2.value();
+                mejor_resultado = resultado;
+            }
+        }
+    }
+
+    return mejor_resultado;
+}
+
+static std::optional<Movimiento> buscar_mejor_swap_con_presupuesto(
+    const PuertoPtr& puerto,
+    PresupuestoEvaluaciones* presupuesto)
 {
     if (puerto->amarras.size() < 2)
     {
@@ -389,6 +615,8 @@ std::optional<Movimiento> buscar_mejor_swap(const PuertoPtr& puerto)
     double tmax = evaluacion_actual.tiempos[0];
 
     std::optional<Movimiento> mejor_movimiento = std::nullopt;
+    CacheSalidas cache_salidas;
+    std::set<std::pair<const Amarra*, const Amarra*>> pares_visitados;
 
     for (const AmarraPtr& amarra_1 : puerto->amarras)
     {
@@ -404,19 +632,58 @@ std::optional<Movimiento> buscar_mejor_swap(const PuertoPtr& puerto)
                 continue;
             }
 
+            const Amarra* primera = amarra_1.get();
+            const Amarra* segunda = amarra_2.get();
+
+            if (std::less<const Amarra*>()(segunda, primera))
+            {
+                std::swap(primera, segunda);
+            }
+
+            if (!pares_visitados.emplace(primera, segunda).second)
+            {
+                continue;
+            }
+
             std::vector<BarcoPtr> barcos_1 = amarra_1->barcos;
             std::vector<BarcoPtr> barcos_2 = amarra_2->barcos;
 
             for (const BarcoPtr& barco_1 : barcos_1)
             {
+                const std::optional<EstadoAmarra>& estado_1_sin_barco =
+                    salida_cacheada(cache_salidas, amarra_1, barco_1);
+
+                if (!estado_1_sin_barco.has_value())
+                {
+                    continue;
+                }
+
                 for (const BarcoPtr& barco_2 : barcos_2)
                 {
-                    std::optional<ResultadoConsulta> resultado = consulta_swap(
+                    const std::optional<EstadoAmarra>& estado_2_sin_barco =
+                        salida_cacheada(cache_salidas, amarra_2, barco_2);
+
+                    if (!estado_2_sin_barco.has_value())
+                    {
+                        continue;
+                    }
+
+                    std::optional<ResultadoConsulta> resultado =
+                        consulta_swap_cacheada(
                         puerto,
                         amarra_1,
+                        estado_1_sin_barco.value(),
                         barco_1,
                         amarra_2,
-                        barco_2);
+                        estado_2_sin_barco.value(),
+                        barco_2,
+                        presupuesto);
+
+                    if (presupuesto != nullptr && presupuesto->agotado()
+                        && !resultado.has_value())
+                    {
+                        return mejor_movimiento;
+                    }
 
                     if (!resultado.has_value())
                     {
@@ -442,6 +709,11 @@ std::optional<Movimiento> buscar_mejor_swap(const PuertoPtr& puerto)
 
                         mejor_movimiento = movimiento;
                     }
+
+                    if (presupuesto != nullptr && presupuesto->agotado())
+                    {
+                        return mejor_movimiento;
+                    }
                 }
             }
         }
@@ -450,13 +722,19 @@ std::optional<Movimiento> buscar_mejor_swap(const PuertoPtr& puerto)
     return mejor_movimiento;
 }
 
+std::optional<Movimiento> buscar_mejor_swap(const PuertoPtr& puerto)
+{
+    return buscar_mejor_swap_con_presupuesto(puerto, nullptr);
+}
+
 // ---------------------------------------------------------------------------
 // busqueda_local
 // ---------------------------------------------------------------------------
 
 PuertoPtr busqueda_local(const PuertoPtr& puerto,
                          bool usar_swap,
-                         std::optional<long long> max_iteraciones)
+                         std::optional<long long> max_iteraciones,
+                         std::optional<long long> max_evaluaciones)
 {
     if (puerto == nullptr)
     {
@@ -469,16 +747,33 @@ PuertoPtr busqueda_local(const PuertoPtr& puerto,
         throw std::invalid_argument("max_iteraciones no puede ser negativo.");
     }
 
+    if (max_evaluaciones.has_value() && max_evaluaciones.value() < 0)
+    {
+        throw std::invalid_argument("max_evaluaciones no puede ser negativo.");
+    }
+
     long long iteraciones = 0;
+    PresupuestoEvaluaciones presupuesto;
+    presupuesto.maximo = max_evaluaciones;
+
+    std::set<std::string> estados_visitados;
+    estados_visitados.insert(clave_estado(puerto));
 
     while (!max_iteraciones.has_value()
            || iteraciones < max_iteraciones.value())
     {
-        std::optional<Movimiento> movimiento = buscar_mejor_relocate(puerto);
-
-        if (!movimiento.has_value() && usar_swap)
+        if (presupuesto.agotado())
         {
-            movimiento = buscar_mejor_swap(puerto);
+            break;
+        }
+
+        std::optional<Movimiento> movimiento =
+            buscar_mejor_relocate_con_presupuesto(puerto, &presupuesto);
+
+        if (!movimiento.has_value() && usar_swap && !presupuesto.agotado())
+        {
+            movimiento =
+                buscar_mejor_swap_con_presupuesto(puerto, &presupuesto);
         }
 
         if (!movimiento.has_value())
@@ -488,6 +783,11 @@ PuertoPtr busqueda_local(const PuertoPtr& puerto,
 
         aplicar_movimiento(puerto, movimiento.value());
         iteraciones += 1;
+
+        if (!estados_visitados.insert(clave_estado(puerto)).second)
+        {
+            break;
+        }
     }
 
     return puerto;

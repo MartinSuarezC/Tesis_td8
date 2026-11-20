@@ -106,12 +106,21 @@ std::optional<Movimiento> buscar_mejor_swap(const PuertoPtr& puerto);
 // vecindario se estanca se prueba swap; si un intercambio mejora la solucion,
 // la busqueda vuelve a intentar relocate.
 //
-// max_iteraciones puede usarse para limitar la cantidad de movimientos. Por
-// defecto no hay limite: la terminacion esta garantizada porque cada
-// movimiento aceptado mejora estrictamente la evaluacion lexicografica.
+// Ambos limites forman un presupuesto de seguridad. max_iteraciones limita
+// los movimientos aceptados y max_evaluaciones limita las simulaciones de
+// relocate/swap. Esto evita que una instancia patologica quede ejecutandose
+// indefinidamente por acumulacion de mejoras numericas diminutas.
+//
+// Ademas, la implementacion recuerda los estados visitados: si por redondeo
+// de punto flotante reaparece una asignacion ya vista, la busqueda termina.
+constexpr long long MAX_ITERACIONES_BUSQUEDA_LOCAL = 1000;
+constexpr long long MAX_EVALUACIONES_BUSQUEDA_LOCAL = 100000;
+
 PuertoPtr busqueda_local(const PuertoPtr& puerto,
                          bool usar_swap = true,
                          std::optional<long long> max_iteraciones =
-                             std::nullopt);
+                             MAX_ITERACIONES_BUSQUEDA_LOCAL,
+                         std::optional<long long> max_evaluaciones =
+                             MAX_EVALUACIONES_BUSQUEDA_LOCAL);
 
 #endif // BUSQUEDA_LOCAL_HPP

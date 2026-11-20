@@ -37,7 +37,7 @@ const std::vector<std::string> METADATOS = {
     "tiempo_resolucion",
 };
 
-// Cambiar solo esta linea para elegir la cota usada en el analisis.
+// El analisis siempre calcula las tres cotas y conserva la mejor.
 const std::string COTA_SELECCIONADA = "MAXIMO";
 
 const std::vector<std::string> COLUMNAS = {
@@ -53,6 +53,10 @@ const std::vector<std::string> COLUMNAS = {
     "periodo_marea_max",
     "tiempo_resolucion",
     "cota",
+    "cota_ganadora",
+    "valor_promedio_ajustado",
+    "valor_packing_ajustado",
+    "valor_mareas_ajustado",
     "valor_cota_base",
     "valor_cota_ajustado",
     "id_marea_objetivo",
@@ -75,24 +79,40 @@ const fs::path& carpeta_salida()
 // calcular_cota_seleccionada
 // ---------------------------------------------------------------------------
 //
-// Python elegia la cota con import_module sobre cota_inferior.*. En C++ no hay
-// import dinamico, asi que la eleccion es una tabla de funciones. Las cotas en
-// si son las de cota_inferior/, igual que en Python.
-//
-// MAREAS y MAXIMO no existen en la version de Python: la primera es la cota
-// por cantidad de mareas consumidas y la segunda es la mas grande de las tres,
-// que tambien es una cota valida porque todas lo son.
+// Las tres cotas se calculan siempre. MAXIMO conserva la mejor; la seleccion
+// definitiva se hace despues de ajustar cada una a las mareas.
 
 namespace
 {
 
 using Cota = std::optional<double> (*)(const EntradaCota&);
 
+struct DefinicionCota
+{
+    std::string nombre;
+    Cota calcular;
+    int prioridad_empate;
+};
+
 // cota_mareas::calcular_cota tiene un segundo parametro opcional para el
 // detalle, asi que no se puede apuntar directo con un puntero a funcion
 std::optional<double> cota_por_mareas(const EntradaCota& entrada)
 {
     return cota_mareas::calcular_cota(entrada);
+}
+
+const std::vector<DefinicionCota>& definiciones_cotas()
+{
+    // MAREAS tiene la mayor prioridad, como criterio explicito de desempate.
+    // Entre las otras dos se prefiere PACKING, que domina a PROMEDIO antes del
+    // ajuste salvo ruido numerico.
+    static const std::vector<DefinicionCota> definiciones = {
+        {"PROMEDIO", &cota_promedio::calcular_cota, 0},
+        {"PACKING", &cota_paking::calcular_cota, 1},
+        {"MAREAS", &cota_por_mareas, 2},
+    };
+
+    return definiciones;
 }
 
 // Las cotas son todas validas a la vez, asi que la mas grande tambien lo es.
@@ -108,23 +128,19 @@ std::optional<double> cota_maxima(const EntradaCota& entrada)
             "La cantidad de amarras debe ser positiva.");
     }
 
-    const std::vector<Cota> cotas = {
-        &cota_promedio::calcular_cota,
-        &cota_paking::calcular_cota,
-        &cota_por_mareas,
-    };
-
     std::optional<double> mejor;
 
-    for (Cota cota : cotas)
+    for (const DefinicionCota& definicion : definiciones_cotas())
     {
         try
         {
-            const std::optional<double> valor = cota(entrada);
+            const std::optional<double> valor = definicion.calcular(entrada);
 
             if (valor.has_value()
-                && (!mejor.has_value() || valor.value() > mejor.value()))
+                && (!mejor.has_value() || valor.value() >= mejor.value()))
             {
+                // MAREAS esta ultima en prioridad efectiva cuando hay empate
+                // exacto; la seleccion tolerante se hace mas abajo.
                 mejor = valor;
             }
         }
@@ -142,37 +158,7 @@ std::optional<double> cota_maxima(const EntradaCota& entrada)
 
 std::optional<double> calcular_cota_seleccionada(const EntradaCota& entrada)
 {
-    const std::vector<std::pair<std::string, Cota>> cotas = {
-        {"MAREAS", &cota_por_mareas},
-        {"MAXIMO", &cota_maxima},
-        {"PACKING", &cota_paking::calcular_cota},
-        {"PROMEDIO", &cota_promedio::calcular_cota},
-    };
-
-    for (const std::pair<std::string, Cota>& par : cotas)
-    {
-        if (par.first == COTA_SELECCIONADA)
-        {
-            return par.second(entrada);
-        }
-    }
-
-    // El KeyError de Python: se listan las opciones ordenadas
-    std::string opciones;
-
-    for (std::size_t i = 0; i < cotas.size(); ++i)
-    {
-        if (i != 0)
-        {
-            opciones += ", ";
-        }
-
-        opciones += cotas[i].first;
-    }
-
-    throw std::invalid_argument(
-        "Cota desconocida: " + COTA_SELECCIONADA + ". Opciones: " + opciones
-        + ".");
+    return cota_maxima(entrada);
 }
 
 // ---------------------------------------------------------------------------
@@ -230,8 +216,24 @@ std::optional<Marea> ajustar_cota_a_mareas(
             marea.id = id_marea;
             marea.inicio = inicio;
             marea.fin = fin;
-            marea.tiempo = cota_mareas::tiempo_a_horas(
-                std::max(valor_entero, inicio_entero));
+
+            if (valor_entero <= inicio_entero)
+            {
+                // La cota cuantizada puede quedar unas microhoras antes del
+                // comienzo real. Para comparar contra una solucion que
+                // termina exactamente en la marea, usamos el extremo real.
+                marea.tiempo = inicio;
+            }
+            else if (valor_cota <= fin)
+            {
+                marea.tiempo = std::max(valor_cota, inicio);
+            }
+            else
+            {
+                // El caso ambiguo por cuantizacion sigue siendo conservador:
+                // devolvemos el valor entero inferior, nunca el fin real.
+                marea.tiempo = cota_mareas::tiempo_a_horas(valor_entero);
+            }
 
             return marea;
         }
@@ -648,6 +650,94 @@ bool isclose(double a, double b)
                     TOLERANCIA);
 }
 
+struct CotaAjustada
+{
+    std::string nombre;
+    double valor_base = 0.0;
+    Marea objetivo;
+    int prioridad_empate = 0;
+};
+
+std::vector<CotaAjustada> calcular_cotas_ajustadas(
+    const EntradaCota& entrada,
+    const std::vector<DatoMarea>& mareas)
+{
+    std::vector<CotaAjustada> calculadas;
+
+    for (const DefinicionCota& definicion : definiciones_cotas())
+    {
+        const std::optional<double> base = definicion.calcular(entrada);
+
+        if (!base.has_value())
+        {
+            throw std::runtime_error(
+                "La cota " + definicion.nombre
+                + " no quedo demostrada por su solver.");
+        }
+
+        const std::optional<Marea> ajustada =
+            ajustar_cota_a_mareas(base.value(), mareas);
+
+        if (!ajustada.has_value())
+        {
+            throw std::runtime_error(
+                "La cota " + definicion.nombre
+                + " no pudo ajustarse a las mareas disponibles.");
+        }
+
+        CotaAjustada cota;
+        cota.nombre = definicion.nombre;
+        cota.valor_base = base.value();
+        cota.objetivo = ajustada.value();
+        cota.prioridad_empate = definicion.prioridad_empate;
+        calculadas.push_back(cota);
+    }
+
+    return calculadas;
+}
+
+const CotaAjustada* elegir_mejor_cota(
+    const std::vector<CotaAjustada>& cotas)
+{
+    const CotaAjustada* mejor = nullptr;
+
+    for (const CotaAjustada& candidata : cotas)
+    {
+        if (mejor == nullptr)
+        {
+            mejor = &candidata;
+            continue;
+        }
+
+        const bool empate = isclose(candidata.objetivo.tiempo,
+                                    mejor->objetivo.tiempo);
+
+        if ((!empate
+             && candidata.objetivo.tiempo > mejor->objetivo.tiempo)
+            || (empate
+                && candidata.prioridad_empate > mejor->prioridad_empate))
+        {
+            mejor = &candidata;
+        }
+    }
+
+    return mejor;
+}
+
+std::string valor_ajustado_de(const std::vector<CotaAjustada>& cotas,
+                              const std::string& nombre)
+{
+    for (const CotaAjustada& cota : cotas)
+    {
+        if (cota.nombre == nombre)
+        {
+            return formato_numero(cota.objetivo.tiempo);
+        }
+    }
+
+    return "";
+}
+
 // float(texto) / int(texto) de Python, que exigen que no sobre nada
 double a_real(const std::string& texto)
 {
@@ -756,33 +846,35 @@ Fila analizar_fila(const FilaLeida& fila)
             metadatos);
     }
 
-    std::optional<double> valor_base;
+    std::vector<CotaAjustada> cotas;
 
     try
     {
-        valor_base = calcular_cota_seleccionada(entrada_cota);
+        cotas = calcular_cotas_ajustadas(entrada_cota, mareas);
     }
     catch (const std::exception& error)
     {
         return no_evaluable(
             seed,
-            std::string("No se pudo calcular la cota: ") + error.what(),
+            std::string("No se pudieron calcular las tres cotas: ")
+                + error.what(),
             metadatos);
     }
 
-    if (!valor_base.has_value())
+    const CotaAjustada* mejor_cota = elegir_mejor_cota(cotas);
+
+    if (mejor_cota == nullptr)
     {
         return no_evaluable(
             seed,
-            "La cota seleccionada no quedo demostrada por el solver.",
+            "Ninguna de las tres cotas pudo calcularse y ajustarse.",
             metadatos);
     }
 
-    const std::optional<Marea> objetivo =
-        ajustar_cota_a_mareas(valor_base.value(), mareas);
+    const Marea& objetivo = mejor_cota->objetivo;
     const std::optional<Marea> marea_fin = marea_del_tmax(tmax, mareas);
 
-    if (!objetivo.has_value() || !marea_fin.has_value())
+    if (!marea_fin.has_value())
     {
         return no_evaluable(
             seed,
@@ -790,20 +882,34 @@ Fila analizar_fila(const FilaLeida& fila)
             metadatos);
     }
 
-    const double brecha_horas = tmax - objetivo->tiempo;
+    const double brecha_horas = tmax - objetivo.tiempo;
 
     // Las posiciones son indices, asi que la resta se hace en entero con signo
     const long long brecha_mareas =
         static_cast<long long>(marea_fin->posicion)
-        - static_cast<long long>(objetivo->posicion);
+        - static_cast<long long>(objetivo.posicion);
 
     Fila valores = metadatos;
 
     poner(valores, "cota", COTA_SELECCIONADA);
-    poner(valores, "valor_cota_base", formato_numero(valor_base.value()));
-    poner(valores, "valor_cota_ajustado", formato_numero(objetivo->tiempo));
-    poner(valores, "id_marea_objetivo", std::to_string(objetivo->id));
-    poner(valores, "intervalo_marea_objetivo", intervalo(objetivo));
+    poner(valores, "cota_ganadora", mejor_cota->nombre);
+    poner(valores,
+          "valor_promedio_ajustado",
+          valor_ajustado_de(cotas, "PROMEDIO"));
+    poner(valores,
+          "valor_packing_ajustado",
+          valor_ajustado_de(cotas, "PACKING"));
+    poner(valores,
+          "valor_mareas_ajustado",
+          valor_ajustado_de(cotas, "MAREAS"));
+    poner(valores,
+          "valor_cota_base",
+          formato_numero(mejor_cota->valor_base));
+    poner(valores, "valor_cota_ajustado", formato_numero(objetivo.tiempo));
+    poner(valores, "id_marea_objetivo", std::to_string(objetivo.id));
+    poner(valores,
+          "intervalo_marea_objetivo",
+          intervalo(std::optional<Marea>(objetivo)));
     poner(valores, "id_marea_tmax_solucion", std::to_string(marea_fin->id));
     poner(valores, "intervalo_marea_tmax_solucion", intervalo(marea_fin));
     poner(valores, "tmax_solucion", formato_numero(tmax));
@@ -819,7 +925,7 @@ Fila analizar_fila(const FilaLeida& fila)
             valores);
     }
 
-    const bool es_optimo = isclose(tmax, objetivo->tiempo);
+    const bool es_optimo = isclose(tmax, objetivo.tiempo);
 
     Fila resultado;
 
@@ -834,8 +940,10 @@ Fila analizar_fila(const FilaLeida& fila)
           "observacion",
           es_optimo
               ? "El Tmax coincide con la cota ajustada dentro de la "
-                "tolerancia numerica."
-              : "El Tmax supera la cota ajustada.");
+                "tolerancia numerica. Cota ganadora: "
+                    + mejor_cota->nombre + "."
+              : "El Tmax supera la cota ajustada. Cota ganadora: "
+                    + mejor_cota->nombre + ".");
 
     return resultado;
 }

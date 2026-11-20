@@ -72,6 +72,7 @@ struct Brecha
 struct Datos
 {
     std::map<std::string, int> estados;  // el Counter de Python
+    std::map<std::string, int> cotas_ganadoras;
     std::vector<Brecha> brechas;
     std::vector<double> tiempos;
 };

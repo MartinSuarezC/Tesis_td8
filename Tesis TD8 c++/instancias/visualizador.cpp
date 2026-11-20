@@ -63,10 +63,11 @@ const std::string COLOR_TIEMPOS = "#7a5af8";
 const std::string COLOR_TEXTO_TIEMPOS = "#344054";
 const std::string COLOR_GRILLA = "#d0d5dd";  // el grid de seaborn-whitegrid
 
-// figsize=(15, 10) a 100 dpi, igual que la equivalencia que usa
-// solver/visualizacion.cpp
+// Los cuatro paneles conservan los 1000 px originales y se agrega un pie para
+// resumir cuantas instancias gano cada cota.
 const double ANCHO = 1500.0;
-const double ALTO = 1000.0;
+const double ALTO_GRAFICOS = 1000.0;
+const double ALTO = 1080.0;
 
 } // namespace
 
@@ -415,6 +416,15 @@ Datos preparar_datos(const std::vector<analizador::FilaLeida>& filas)
                                     : encontrado->second;
 
         ++datos.estados[resultado];
+
+        const std::string cota_ganadora = obtener(fila, "cota_ganadora");
+
+        if (cota_ganadora == "PROMEDIO"
+            || cota_ganadora == "PACKING"
+            || cota_ganadora == "MAREAS")
+        {
+            ++datos.cotas_ganadoras[cota_ganadora];
+        }
 
         const std::optional<int> seed = numero_entero(obtener(fila, "seed"));
         const std::optional<double> diferencia =
@@ -1437,7 +1447,7 @@ Ejes panel(int fila, int columna)
     const double alto_titulo = 58.0;
 
     const double ancho_celda = ANCHO / 2.0;
-    const double alto_celda = (ALTO - alto_titulo) / 2.0;
+    const double alto_celda = (ALTO_GRAFICOS - alto_titulo) / 2.0;
 
     Ejes ejes;
 
@@ -1520,10 +1530,55 @@ fs::path visualizar_archivo(const fs::path& analisis, bool mostrar)
     grafico_mareas(svg, panel(1, 0), datos.brechas);
     grafico_tiempos(svg, panel(1, 1), datos.tiempos);
 
+    const auto cantidad_cota = [&](const std::string& nombre)
+    {
+        const std::map<std::string, int>::const_iterator encontrada =
+            datos.cotas_ganadoras.find(nombre);
+
+        return encontrada == datos.cotas_ganadoras.end()
+             ? 0
+             : encontrada->second;
+    };
+
+    const int ganadoras_mareas = cantidad_cota("MAREAS");
+    const int ganadoras_packing = cantidad_cota("PACKING");
+    const int ganadoras_promedio = cantidad_cota("PROMEDIO");
+    const int total_ganadoras = ganadoras_mareas
+                              + ganadoras_packing
+                              + ganadoras_promedio;
+
+    linea(svg, 70.0, 1012.0, ANCHO - 70.0, 1012.0, COLOR_GRILLA, 1.0);
+
+    texto(svg,
+          ANCHO / 2.0,
+          1024.0,
+          "Mejor cota por instancia (en empates se elige Mareas)",
+          letra(11.0),
+          COLOR_TEXTO_TIEMPOS,
+          "middle",
+          "top",
+          true);
+
+    const std::string resumen_cotas = total_ganadoras == 0
+        ? "Sin datos de cotas ganadoras en este archivo"
+        : "Mareas: " + std::to_string(ganadoras_mareas)
+            + "  |  Packing: " + std::to_string(ganadoras_packing)
+            + "  |  Promedio: " + std::to_string(ganadoras_promedio)
+            + "  |  Total evaluado: " + std::to_string(total_ganadoras);
+
+    texto(svg,
+          ANCHO / 2.0,
+          1050.0,
+          resumen_cotas,
+          letra(10.0),
+          COLOR_TEXTO_TIEMPOS,
+          "middle",
+          "top");
+
     // figura.suptitle(..., fontsize=16, fontweight="bold", y=0.98)
     texto(svg,
           ANCHO / 2.0,
-          ALTO * 0.02,
+          20.0,
           titulo_desde_metadatos(filas),
           letra(16.0),
           "black",

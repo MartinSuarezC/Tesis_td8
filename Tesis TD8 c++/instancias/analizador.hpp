@@ -43,8 +43,7 @@ const std::filesystem::path& carpeta_salida();
 
 extern const std::vector<std::string> METADATOS;
 
-// Cambiar solo esta constante para elegir la cota usada en el analisis
-// (se define en analizador.cpp).
+// El analisis usa MAXIMO: calcula las tres cotas y conserva la mejor.
 extern const std::string COTA_SELECCIONADA;
 
 extern const std::vector<std::string> COLUMNAS;
@@ -76,9 +75,9 @@ using EntradaCota = cota_inferior::EntradaCota;
 // Funciones del modulo (mismos nombres que en Python)
 // ---------------------------------------------------------------------------
 
-// Calcula la cota configurada usando la interfaz comun de cotas.
-// Devuelve nullopt si la cota no quedo demostrada (el None de Python) y lanza
-// std::runtime_error si la cota no se puede calcular.
+// Compatibilidad con la interfaz anterior: calcula el maximo crudo de las tres
+// cotas. analizar_fila compara las tres despues de ajustarlas a mareas y
+// registra cual fue la ganadora.
 std::optional<double> calcular_cota_seleccionada(const EntradaCota& entrada);
 
 // Primera marea en la que podria finalizar un valor no menor a la cota.
