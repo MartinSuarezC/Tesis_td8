@@ -48,6 +48,7 @@ const std::vector<std::string> COLUMNAS = {
     "duracion_barco_max",
     "periodo_marea_min",
     "periodo_marea_max",
+    "constructor",
     "tmin_constructor",
     "tmax_constructor",
     "id_amarra_min_constructor",
@@ -65,6 +66,7 @@ const std::vector<std::string> COLUMNAS = {
     "desperdicio_completo",
     "tiempo_constructor",
     "tiempo_relocate",
+    "tiempo_swap",
     "tiempo_completo",
     "tiempo_resolucion",
     "mejora_relocate",
@@ -555,41 +557,42 @@ std::string json_datos_mareas(const std::vector<DatoMarea>& mareas)
 
 Resultado ejecutar_instancia(const std::vector<DatoBarco>& barcos,
                              const std::vector<DatoMarea>& mareas,
-                             int cantidad_amarras)
+                             int cantidad_amarras,
+                             const ConfiguracionConstructor& configuracion,
+                             const RegistroConstructores& registro)
 {
     const std::vector<std::pair<int, double>> barcos_puerto =
         a_barcos_puerto(barcos);
 
     Reloj::time_point inicio = Reloj::now();
 
-    DiagnosticoConstruccion diagnostico;
-
-    PuertoPtr puerto_constructor = constructor_reduccion_amarras(
-        barcos_puerto,
-        mareas,
-        cantidad_amarras,
-        &diagnostico);
+    const ResultadoEjecucionConstructor ejecucion = ejecutar_constructor(
+        registro, barcos_puerto, mareas, cantidad_amarras, configuracion,
+        "experimento");
+    PuertoPtr puerto_constructor = ejecucion.solucion;
 
     const double tiempo_constructor = segundos_desde(inicio);
 
-    if (puerto_constructor == nullptr)
+    if (!ejecucion.exitosa())
     {
-        throw std::runtime_error(
-            "El constructor no encontro una solucion factible.");
+        throw std::runtime_error(ejecucion.error);
     }
 
     PuertoPtr puerto_relocate = clonar_puerto(puerto_constructor);
-    PuertoPtr puerto_completo = clonar_puerto(puerto_constructor);
 
     inicio = Reloj::now();
     busqueda_local(puerto_relocate, false);
     const double tiempo_relocate = segundos_desde(inicio);
 
+    PuertoPtr puerto_completo = clonar_puerto(puerto_relocate);
     inicio = Reloj::now();
     busqueda_local(puerto_completo, true);
-    const double tiempo_completo = segundos_desde(inicio);
+    const double tiempo_swap = segundos_desde(inicio);
+    const double tiempo_completo = tiempo_relocate + tiempo_swap;
 
     Resultado resultado;
+
+    resultado.nombre_constructor = ejecucion.constructor;
 
     resultado.constructor = medir(puerto_constructor);
     resultado.relocate = medir(puerto_relocate);
@@ -600,6 +603,7 @@ Resultado ejecutar_instancia(const std::vector<DatoBarco>& barcos,
 
     resultado.tiempo_constructor = tiempo_constructor;
     resultado.tiempo_relocate = tiempo_relocate;
+    resultado.tiempo_swap = tiempo_swap;
     resultado.tiempo_completo = tiempo_completo;
     resultado.tiempo_resolucion = tiempo_constructor + tiempo_completo;
 
@@ -946,6 +950,7 @@ namespace
 // Pasa el Resultado a los campos del CSV (el **resultado de Python)
 void volcar_resultado(const Resultado& resultado, Fila& fila)
 {
+    fila.push_back({"constructor", resultado.nombre_constructor});
     fila.push_back({"cantidad_barcos",
                     std::to_string(resultado.cantidad_barcos)});
     fila.push_back({"cantidad_amarras",
@@ -955,6 +960,8 @@ void volcar_resultado(const Resultado& resultado, Fila& fila)
                     formato_numero(resultado.tiempo_constructor)});
     fila.push_back({"tiempo_relocate",
                     formato_numero(resultado.tiempo_relocate)});
+    fila.push_back({"tiempo_swap",
+                    formato_numero(resultado.tiempo_swap)});
     fila.push_back({"tiempo_completo",
                     formato_numero(resultado.tiempo_completo)});
     fila.push_back({"tiempo_resolucion",
@@ -1024,13 +1031,16 @@ fs::path ejecutar_experimentos(int amarras,
                                int pruebas,
                                int duracion_minima,
                                int duracion_maxima,
-                               const PeriodoOpcional& periodo)
+                               const PeriodoOpcional& periodo,
+                               const ConfiguracionConstructor& configuracion)
 {
     validar_rango_duraciones(duracion_minima, duracion_maxima);
     validar_rango_periodos(periodo);
 
     const fs::path ruta = ruta_nueva(amarras, barcos, pruebas);
     const fs::path generador = obtener_generador();
+    const RegistroConstructores registro =
+        crear_registro_constructores_estandar();
 
     std::cout << "Resultados: " << ruta.string() << std::endl;
 
@@ -1055,7 +1065,9 @@ fs::path ejecutar_experimentos(int amarras,
             const Resultado resultado = ejecutar_instancia(
                 instancia.barcos,
                 instancia.mareas,
-                instancia.cantidad_amarras);
+                instancia.cantidad_amarras,
+                configuracion,
+                registro);
 
             Fila fila;
             fila.push_back({"seed", std::to_string(seed)});

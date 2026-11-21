@@ -18,6 +18,28 @@ Eso compila todo, genera una instancia y corre el solver. Si estas en VS Code
 es lo mismo que apretar **Cmd+Shift+B** (la tarea "Generar y correr" es la
 default).
 
+El constructor original (`constructor1`) sigue siendo el predeterminado. Para
+elegir otro sin cambiar los parametros del script:
+
+```bash
+CONSTRUCTOR=constructor2 ./correr.sh
+CONSTRUCTOR=constructor3 ./correr.sh
+```
+
+El ejecutable tambien acepta la opcion directamente (sobre los `ships.dat` y
+`tides.dat` ya generados):
+
+```bash
+./solver/main --constructor constructor1
+./solver/main --constructor constructor2
+./solver/main --constructor constructor3
+./solver/main --list-constructors
+```
+
+Los nombres no distinguen mayusculas/minusculas y permiten espacios
+exteriores; la salida siempre registra el nombre canonico en minusculas. Un
+nombre desconocido termina con un error que enumera los disponibles.
+
 ## Con parametros
 
 ```bash
@@ -200,6 +222,26 @@ Dos cosas que importan: **`clang++`**, no `clang` (si no, no se enlaza la
 libreria estandar de C++), y **`-std=c++17`** como minimo, porque el codigo usa
 `std::optional`.
 
+## Registrar un constructor nuevo
+
+La interfaz comun, la configuracion, el registro y el validador estan en
+`solver/registro_constructores.hpp`. Para agregar, por ejemplo,
+`constructor4`:
+
+1. implementar `Constructor::nombre()` y `Constructor::construir()` en un
+   adaptador; el adaptador puede llamar a la firma propia del algoritmo sin
+   duplicar su logica;
+2. agregar una factory con `registro.registrar("constructor4", factory)` en
+   `crear_registro_constructores_estandar()`;
+3. incluir sus fuentes en el Makefile.
+
+No hay que modificar `solver/main.cpp`, `instancias/main.cpp` ni
+`instancias/experimentador.cpp`. Para pruebas se puede crear un
+`RegistroConstructores` local y registrar una factory ficticia, sin estado
+global mutable. La configuracion comun admite nombre, semilla, limites de
+retrocesos/reinicios/tiempo, modo determinista y nivel de logging; cada
+adaptador ignora de forma segura lo que no utiliza.
+
 # Correr experimentos (muchas instancias)
 
 Lo de arriba corre **una** instancia. Esto corre **muchas seeds seguidas**,
@@ -234,6 +276,8 @@ instancia.
 | `periodo_maximo`  | sin limite | horas maximas entre el inicio de una marea y el de la siguiente |
 | `--pruebas N`     | pregunta | cantidad de seeds a correr (alias `--instancias`) |
 | `--mostrar`       | no       | abre el grafico al terminar, ademas de guardarlo  |
+| `--constructor NOMBRE` | `constructor1` | constructor registrado que se usa en todas las seeds |
+| `--list-constructors` | — | lista los nombres disponibles y termina |
 
 Las seeds van de 1 a N, asi que dos corridas con los mismos parametros dan las
 mismas instancias.
@@ -250,6 +294,19 @@ Las dos duraciones van juntas: o se pasan las dos o ninguna. Ejemplos:
 ```bash
 ./instancias/main 4 20 60 1.5 --pruebas 25
 ```
+
+La misma corrida con cada constructor se selecciona asi:
+
+```bash
+./instancias/main 4 20 60 1.5 --pruebas 25 --constructor constructor1
+./instancias/main 4 20 60 1.5 --pruebas 25 --constructor constructor2
+./instancias/main 4 20 60 1.5 --pruebas 25 --constructor constructor3
+```
+
+El archivo de resultados incluye las columnas `constructor`,
+`tiempo_constructor`, `tiempo_relocate`, `tiempo_swap` y
+`tiempo_resolucion`. La solucion se valida contra la instancia antes de
+ejecutar `relocate` o `swap`.
 
 ```bash
 ./instancias/main 4 20 60 1.5 10 40 --pruebas 25 --mostrar

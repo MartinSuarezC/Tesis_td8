@@ -17,6 +17,7 @@
 #include "visualizador.hpp"
 
 #include <exception>
+#include <cctype>
 #include <filesystem>
 #include <iostream>
 #include <optional>
@@ -34,6 +35,7 @@ const std::string DESCRIPCION =
 
 const std::string USO =
     "uso: main [-h] [--pruebas PRUEBAS] [--mostrar]\n"
+    "          [--constructor NOMBRE] [--list-constructors]\n"
     "          [amarras] [barcos] [mareas] [factor]\n"
     "          [duracion_minima] [duracion_maxima]\n"
     "          [periodo_minimo] [periodo_maximo]";
@@ -55,6 +57,8 @@ struct Argumentos
     std::optional<double> periodo_maximo;
 
     std::optional<int> pruebas;
+    std::string constructor = "constructor1";
+    bool listar_constructores = false;
     bool mostrar = false;
 };
 
@@ -96,6 +100,10 @@ void imprimir_ayuda()
         << "                    cantidad de seeds a correr\n"
         << "  --mostrar         abre el grafico al finalizar, ademas de"
         << " guardarlo\n"
+        << "  --constructor NOMBRE\n"
+        << "                    constructor a ejecutar (default: constructor1)\n"
+        << "  --list-constructors\n"
+        << "                    lista los constructores disponibles y termina\n"
         << "\n"
         << "Lo que no se pase por linea de comandos se pregunta por consola,"
         << " menos el\nperiodo entre mareas: ese va de a dos y solo por aca."
@@ -168,6 +176,31 @@ Argumentos parsear_argumentos(int cantidad, char** valores)
         if (actual == "--mostrar")
         {
             argumentos.mostrar = true;
+            continue;
+        }
+
+        if (actual == "--list-constructors")
+        {
+            argumentos.listar_constructores = true;
+            continue;
+        }
+
+        if (actual == "--constructor")
+        {
+            if (i + 1 >= cantidad)
+            {
+                error_de_uso("argument --constructor: expected one argument");
+            }
+            argumentos.constructor = valores[++i];
+            continue;
+        }
+
+        const std::string con_igual_constructor = "--constructor=";
+        if (actual.compare(0, con_igual_constructor.size(),
+                           con_igual_constructor) == 0)
+        {
+            argumentos.constructor =
+                actual.substr(con_igual_constructor.size());
             continue;
         }
 
@@ -291,7 +324,8 @@ Rutas ejecutar_pipeline(int amarras,
                         bool mostrar,
                         int duracion_minima,
                         int duracion_maxima,
-                        const PeriodoOpcional& periodo)
+                        const PeriodoOpcional& periodo,
+                        const ConfiguracionConstructor& configuracion)
 {
     std::cout << "\n========== 1. EXPERIMENTO ==========" << std::endl;
 
@@ -303,7 +337,8 @@ Rutas ejecutar_pipeline(int amarras,
         pruebas,
         duracion_minima,
         duracion_maxima,
-        periodo);
+        periodo,
+        configuracion);
 
     std::cout << "\n========== 2. ANALISIS ==========" << std::endl;
 
@@ -335,6 +370,20 @@ int main(int cantidad, char** valores)
     try
     {
         Argumentos argumentos = parsear_argumentos(cantidad, valores);
+
+        const RegistroConstructores registro =
+            crear_registro_constructores_estandar();
+        if (argumentos.listar_constructores)
+        {
+            for (const std::string& nombre : registro.disponibles())
+                std::cout << nombre << '\n';
+            return 0;
+        }
+
+        // Falla temprano, antes de generar archivos, y enumera alternativas.
+        registro.crear(argumentos.constructor);
+        ConfiguracionConstructor configuracion;
+        configuracion.nombre = argumentos.constructor;
 
         const bool argumentos_originales_completos =
             argumentos.amarras.has_value()
@@ -430,7 +479,8 @@ int main(int cantidad, char** valores)
                           argumentos.mostrar,
                           duracion_minima,
                           duracion_maxima,
-                          periodo);
+                          periodo,
+                          configuracion);
     }
     catch (const std::exception& error)
     {

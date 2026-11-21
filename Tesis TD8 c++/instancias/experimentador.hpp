@@ -21,6 +21,7 @@
 //    std::invalid_argument.
 
 #include "../solver/objetos.hpp"
+#include "../solver/registro_constructores.hpp"
 
 #include <filesystem>
 #include <optional>
@@ -95,11 +96,13 @@ struct Metricas
 // Lo que devuelve ejecutar_instancia (el dict "resultado" de Python)
 struct Resultado
 {
+    std::string nombre_constructor;
     int cantidad_barcos = 0;
     int cantidad_amarras = 0;
 
     double tiempo_constructor = 0.0;
     double tiempo_relocate = 0.0;
+    double tiempo_swap = 0.0;
     double tiempo_completo = 0.0;
     double tiempo_resolucion = 0.0;
 
@@ -137,7 +140,11 @@ double mejora(double inicial, double final_);
 // Lanza std::runtime_error si el constructor no encuentra solucion factible.
 Resultado ejecutar_instancia(const std::vector<DatoBarco>& barcos,
                              const std::vector<DatoMarea>& mareas,
-                             int cantidad_amarras);
+                             int cantidad_amarras,
+                             const ConfiguracionConstructor& configuracion =
+                                 ConfiguracionConstructor(),
+                             const RegistroConstructores& registro =
+                                 crear_registro_constructores_estandar());
 
 // Compila generator.cpp si hace falta y devuelve la ruta del ejecutable.
 std::filesystem::path obtener_generador();
@@ -166,7 +173,9 @@ std::filesystem::path ejecutar_experimentos(
     int pruebas,
     int duracion_minima = DURACION_MINIMA_POR_DEFECTO,
     int duracion_maxima = DURACION_MAXIMA_POR_DEFECTO,
-    const PeriodoOpcional& periodo = std::nullopt);
+    const PeriodoOpcional& periodo = std::nullopt,
+    const ConfiguracionConstructor& configuracion =
+        ConfiguracionConstructor());
 
 // Equivalente al input() con reintento de Python. Si valor ya viene cargado se
 // devuelve tal cual; si no, se le pide al usuario hasta que escriba algo

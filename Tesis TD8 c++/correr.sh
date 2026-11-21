@@ -24,6 +24,7 @@ FACTOR=${4:-5}
 SEED=${5:-123}
 BARCO_MIN=${6:-5}
 BARCO_MAX=${7:-24}
+CONSTRUCTOR=${CONSTRUCTOR:-constructor1}
 
 # El periodo entre mareas es opcional y va de a dos. Si no se pasa ninguno, al
 # generador no se le manda nada y la instancia sale igual que siempre.
@@ -57,7 +58,7 @@ echo "Barco min: $BARCO_MIN"
 echo "Barco max: $BARCO_MAX"
 
 echo "== Corriendo solver =="
-./solver/main
+./solver/main --constructor "$CONSTRUCTOR"
 
 echo
 echo "Listo. Abri visualizacion.svg para ver el resultado."
