@@ -1,0 +1,130 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="1080" viewBox="0 0 1500 1080">
+  <rect x="0" y="0" width="1500" height="1080" fill="#f8fafc"/>
+  <rect x="82" y="102" width="628" height="363" fill="white"/>
+  <path d="M 375 226.684 L 375 144.7 A 170.8 170.8 0 0 0 258.079 190.992 L 314.201 250.756 A 88.816 88.816 0 0 1 375 226.684 Z" fill="#2e9d57" stroke="white" stroke-width="1.5"/>
+  <text x="305.837" y="145.814" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="13.889" fill="black" text-anchor="end">Óptimo garantizado</text>
+  <text x="337.275" y="216.883" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="13.889" fill="black" text-anchor="middle">12.0%</text>
+  <text x="337.275" y="233.55" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="13.889" fill="black" text-anchor="middle">(24)</text>
+  <path d="M 314.201 250.756 L 258.079 190.992 A 170.8 170.8 0 1 0 375 144.7 L 375 226.684 A 88.816 88.816 0 1 1 314.201 250.756 Z" fill="#e28b2d" stroke="white" stroke-width="1.5"/>
+  <text x="444.163" y="495.186" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="13.889" fill="black" text-anchor="start">No garantizado</text>
+  <text x="412.725" y="407.45" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="13.889" fill="black" text-anchor="middle">88.0%</text>
+  <text x="412.725" y="424.117" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="13.889" fill="black" text-anchor="middle">(176)</text>
+  <text x="375" y="310.5" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="20.833" fill="black" text-anchor="middle" font-weight="bold">200</text>
+  <text x="375" y="335.5" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="20.833" fill="black" text-anchor="middle" font-weight="bold">instancias</text>
+  <text x="375" y="94" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="16.667" fill="black" text-anchor="middle" font-weight="bold">Calidad de la solución</text>
+  <rect x="832" y="102" width="628" height="363" fill="white"/>
+  <line x1="832" y1="465" x2="1460" y2="465" stroke="#d0d5dd" stroke-width="0.8"/>
+  <text x="824" y="469.5" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="12.5" fill="#344054" text-anchor="end">0</text>
+  <line x1="832" y1="363.319" x2="1460" y2="363.319" stroke="#d0d5dd" stroke-width="0.8"/>
+  <text x="824" y="367.819" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="12.5" fill="#344054" text-anchor="end">10</text>
+  <line x1="832" y1="261.639" x2="1460" y2="261.639" stroke="#d0d5dd" stroke-width="0.8"/>
+  <text x="824" y="266.139" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="12.5" fill="#344054" text-anchor="end">20</text>
+  <line x1="832" y1="159.958" x2="1460" y2="159.958" stroke="#d0d5dd" stroke-width="0.8"/>
+  <text x="824" y="164.458" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="12.5" fill="#344054" text-anchor="end">30</text>
+  <line x1="860.545" y1="102" x2="860.545" y2="465" stroke="#d0d5dd" stroke-width="0.8"/>
+  <text x="860.545" y="482.25" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="12.5" fill="#344054" text-anchor="middle">0</text>
+  <line x1="1009.22" y1="102" x2="1009.22" y2="465" stroke="#d0d5dd" stroke-width="0.8"/>
+  <text x="1009.22" y="482.25" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="12.5" fill="#344054" text-anchor="middle">5</text>
+  <line x1="1157.894" y1="102" x2="1157.894" y2="465" stroke="#d0d5dd" stroke-width="0.8"/>
+  <text x="1157.894" y="482.25" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="12.5" fill="#344054" text-anchor="middle">10</text>
+  <line x1="1306.568" y1="102" x2="1306.568" y2="465" stroke="#d0d5dd" stroke-width="0.8"/>
+  <text x="1306.568" y="482.25" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="12.5" fill="#344054" text-anchor="middle">15</text>
+  <line x1="1455.242" y1="102" x2="1455.242" y2="465" stroke="#d0d5dd" stroke-width="0.8"/>
+  <text x="1455.242" y="482.25" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="12.5" fill="#344054" text-anchor="middle">20</text>
+  <text x="1146" y="94" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="16.667" fill="black" text-anchor="middle" font-weight="bold">Diferencia horaria respecto de la cota</text>
+  <text x="1146" y="508" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="13.889" fill="black" text-anchor="middle">Tmax − cota ajustada (horas)</text>
+  <g transform="rotate(-90 786 283.5)">
+  <text x="786" y="288.5" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="13.889" fill="black" text-anchor="middle">Cantidad de instancias</text>
+  </g>
+  <rect x="860.545" y="119.286" width="38.061" height="345.714" fill="#3867d6" fill-opacity="0.88" stroke="white" stroke-width="1"/>
+  <rect x="898.606" y="292.143" width="38.061" height="172.857" fill="#3867d6" fill-opacity="0.88" stroke="white" stroke-width="1"/>
+  <rect x="936.667" y="332.815" width="38.061" height="132.185" fill="#3867d6" fill-opacity="0.88" stroke="white" stroke-width="1"/>
+  <rect x="974.727" y="373.487" width="38.061" height="91.513" fill="#3867d6" fill-opacity="0.88" stroke="white" stroke-width="1"/>
+  <rect x="1012.788" y="251.471" width="38.061" height="213.529" fill="#3867d6" fill-opacity="0.88" stroke="white" stroke-width="1"/>
+  <rect x="1050.848" y="231.134" width="38.061" height="233.866" fill="#3867d6" fill-opacity="0.88" stroke="white" stroke-width="1"/>
+  <rect x="1088.909" y="241.303" width="38.061" height="223.697" fill="#3867d6" fill-opacity="0.88" stroke="white" stroke-width="1"/>
+  <rect x="1126.97" y="220.966" width="38.061" height="244.034" fill="#3867d6" fill-opacity="0.88" stroke="white" stroke-width="1"/>
+  <rect x="1165.03" y="271.807" width="38.061" height="193.193" fill="#3867d6" fill-opacity="0.88" stroke="white" stroke-width="1"/>
+  <rect x="1203.091" y="373.487" width="38.061" height="91.513" fill="#3867d6" fill-opacity="0.88" stroke="white" stroke-width="1"/>
+  <rect x="1241.152" y="434.496" width="38.061" height="30.504" fill="#3867d6" fill-opacity="0.88" stroke="white" stroke-width="1"/>
+  <rect x="1317.273" y="434.496" width="38.061" height="30.504" fill="#3867d6" fill-opacity="0.88" stroke="white" stroke-width="1"/>
+  <rect x="1393.394" y="434.496" width="38.061" height="30.504" fill="#3867d6" fill-opacity="0.88" stroke="white" stroke-width="1"/>
+  <line x1="1050.35" y1="102" x2="1050.35" y2="465" stroke="#e28b2d" stroke-width="2" stroke-dasharray="7,4"/>
+  <text x="1447.44" y="132.65" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="13.889" fill="#9a5d1e" text-anchor="end">Promedio: 6.38 h</text>
+  <rect x="82" y="573" width="628" height="363" fill="white"/>
+  <line x1="82" y1="936" x2="710" y2="936" stroke="#d0d5dd" stroke-width="0.8"/>
+  <text x="74" y="940.5" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="12.5" fill="#344054" text-anchor="end">0</text>
+  <line x1="82" y1="796.962" x2="710" y2="796.962" stroke="#d0d5dd" stroke-width="0.8"/>
+  <text x="74" y="801.462" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="12.5" fill="#344054" text-anchor="end">50</text>
+  <line x1="82" y1="657.924" x2="710" y2="657.924" stroke="#d0d5dd" stroke-width="0.8"/>
+  <text x="74" y="662.424" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="12.5" fill="#344054" text-anchor="end">100</text>
+  <line x1="161.38" y1="573" x2="161.38" y2="936" stroke="#d0d5dd" stroke-width="0.8"/>
+  <text x="161.38" y="953.25" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="12.5" fill="#344054" text-anchor="middle">Misma</text>
+  <text x="161.38" y="968.25" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="12.5" fill="#344054" text-anchor="middle">marea</text>
+  <line x1="317.793" y1="573" x2="317.793" y2="936" stroke="#d0d5dd" stroke-width="0.8"/>
+  <text x="317.793" y="953.25" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="12.5" fill="#344054" text-anchor="middle">1 marea</text>
+  <text x="317.793" y="968.25" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="12.5" fill="#344054" text-anchor="middle">después</text>
+  <line x1="474.207" y1="573" x2="474.207" y2="936" stroke="#d0d5dd" stroke-width="0.8"/>
+  <text x="474.207" y="953.25" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="12.5" fill="#344054" text-anchor="middle">2 mareas</text>
+  <text x="474.207" y="968.25" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="12.5" fill="#344054" text-anchor="middle">después</text>
+  <line x1="630.62" y1="573" x2="630.62" y2="936" stroke="#d0d5dd" stroke-width="0.8"/>
+  <text x="630.62" y="953.25" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="12.5" fill="#344054" text-anchor="middle">3 mareas</text>
+  <text x="630.62" y="968.25" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="12.5" fill="#344054" text-anchor="middle">después</text>
+  <text x="396" y="565" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="16.667" fill="black" text-anchor="middle" font-weight="bold">Diferencia en cantidad de mareas</text>
+  <g transform="rotate(-90 36 754.5)">
+  <text x="36" y="759.5" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="13.889" fill="black" text-anchor="middle">Cantidad de instancias</text>
+  </g>
+  <rect x="110.545" y="766.374" width="101.669" height="169.626" fill="#2e9d57"/>
+  <text x="161.38" y="747.374" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="12.5" fill="black" text-anchor="middle">61</text>
+  <text x="161.38" y="762.374" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="12.5" fill="black" text-anchor="middle">(30.5%)</text>
+  <rect x="266.959" y="638.459" width="101.669" height="297.541" fill="#e28b2d"/>
+  <text x="317.793" y="619.459" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="12.5" fill="black" text-anchor="middle">107</text>
+  <text x="317.793" y="634.459" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="12.5" fill="black" text-anchor="middle">(53.5%)</text>
+  <rect x="423.372" y="852.577" width="101.669" height="83.423" fill="#e28b2d"/>
+  <text x="474.207" y="833.577" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="12.5" fill="black" text-anchor="middle">30</text>
+  <text x="474.207" y="848.577" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="12.5" fill="black" text-anchor="middle">(15.0%)</text>
+  <rect x="579.786" y="930.438" width="101.669" height="5.562" fill="#e28b2d"/>
+  <text x="630.62" y="911.438" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="12.5" fill="black" text-anchor="middle">2</text>
+  <text x="630.62" y="926.438" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="12.5" fill="black" text-anchor="middle">(1.0%)</text>
+  <rect x="832" y="573" width="628" height="363" fill="white"/>
+  <line x1="832" y1="936" x2="1460" y2="936" stroke="#d0d5dd" stroke-width="0.8"/>
+  <text x="824" y="940.5" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="12.5" fill="#344054" text-anchor="end">0</text>
+  <line x1="832" y1="791.952" x2="1460" y2="791.952" stroke="#d0d5dd" stroke-width="0.8"/>
+  <text x="824" y="796.452" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="12.5" fill="#344054" text-anchor="end">20</text>
+  <line x1="832" y1="647.905" x2="1460" y2="647.905" stroke="#d0d5dd" stroke-width="0.8"/>
+  <text x="824" y="652.405" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="12.5" fill="#344054" text-anchor="end">40</text>
+  <line x1="946.448" y1="573" x2="946.448" y2="936" stroke="#d0d5dd" stroke-width="0.8"/>
+  <text x="946.448" y="953.25" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="12.5" fill="#344054" text-anchor="middle">0.80</text>
+  <line x1="1076.788" y1="573" x2="1076.788" y2="936" stroke="#d0d5dd" stroke-width="0.8"/>
+  <text x="1076.788" y="953.25" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="12.5" fill="#344054" text-anchor="middle">0.85</text>
+  <line x1="1207.128" y1="573" x2="1207.128" y2="936" stroke="#d0d5dd" stroke-width="0.8"/>
+  <text x="1207.128" y="953.25" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="12.5" fill="#344054" text-anchor="middle">0.90</text>
+  <line x1="1337.468" y1="573" x2="1337.468" y2="936" stroke="#d0d5dd" stroke-width="0.8"/>
+  <text x="1337.468" y="953.25" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="12.5" fill="#344054" text-anchor="middle">0.95</text>
+  <text x="1146" y="565" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="16.667" fill="black" text-anchor="middle" font-weight="bold">Tiempo de ejecución por instancia</text>
+  <text x="1146" y="979" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="13.889" fill="black" text-anchor="middle">Tiempo de resolución (segundos)</text>
+  <g transform="rotate(-90 786 754.5)">
+  <text x="786" y="759.5" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="13.889" fill="black" text-anchor="middle">Cantidad de instancias</text>
+  </g>
+  <rect x="860.545" y="820.762" width="38.061" height="115.238" fill="#7a5af8" fill-opacity="0.88" stroke="white" stroke-width="1"/>
+  <rect x="898.606" y="712.726" width="38.061" height="223.274" fill="#7a5af8" fill-opacity="0.88" stroke="white" stroke-width="1"/>
+  <rect x="936.667" y="705.524" width="38.061" height="230.476" fill="#7a5af8" fill-opacity="0.88" stroke="white" stroke-width="1"/>
+  <rect x="974.727" y="647.905" width="38.061" height="288.095" fill="#7a5af8" fill-opacity="0.88" stroke="white" stroke-width="1"/>
+  <rect x="1012.788" y="590.286" width="38.061" height="345.714" fill="#7a5af8" fill-opacity="0.88" stroke="white" stroke-width="1"/>
+  <rect x="1050.848" y="806.357" width="38.061" height="129.643" fill="#7a5af8" fill-opacity="0.88" stroke="white" stroke-width="1"/>
+  <rect x="1088.909" y="885.583" width="38.061" height="50.417" fill="#7a5af8" fill-opacity="0.88" stroke="white" stroke-width="1"/>
+  <rect x="1126.97" y="914.393" width="38.061" height="21.607" fill="#7a5af8" fill-opacity="0.88" stroke="white" stroke-width="1"/>
+  <rect x="1203.091" y="928.798" width="38.061" height="7.202" fill="#7a5af8" fill-opacity="0.88" stroke="white" stroke-width="1"/>
+  <rect x="1279.212" y="914.393" width="38.061" height="21.607" fill="#7a5af8" fill-opacity="0.88" stroke="white" stroke-width="1"/>
+  <rect x="1393.394" y="928.798" width="38.061" height="7.202" fill="#7a5af8" fill-opacity="0.88" stroke="white" stroke-width="1"/>
+  <line x1="996.512" y1="573" x2="996.512" y2="936" stroke="#344054" stroke-width="2" stroke-dasharray="7,4"/>
+  <text x="1447.44" y="602.4" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="12.5" fill="#344054" text-anchor="end">Mín.: 0.77 s</text>
+  <text x="1447.44" y="617.4" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="12.5" fill="#344054" text-anchor="end">Prom.: 0.82 s</text>
+  <text x="1447.44" y="632.4" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="12.5" fill="#344054" text-anchor="end">Máx.: 0.99 s</text>
+  <text x="1447.44" y="647.4" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="12.5" fill="#344054" text-anchor="end">Desv. estándar: 0.03 s</text>
+  <line x1="70" y1="1012" x2="1430" y2="1012" stroke="#d0d5dd" stroke-width="1"/>
+  <text x="750" y="1037.75" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="15.278" fill="#344054" text-anchor="middle" font-weight="bold">Mejor cota por instancia (en empates se elige Mareas)</text>
+  <text x="750" y="1062.5" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="13.889" fill="#344054" text-anchor="middle">Mareas: 0  |  Packing: 200  |  Promedio: 0  |  Total evaluado: 200</text>
+  <text x="750" y="40" font-family="DejaVu Sans, Helvetica, Arial, sans-serif" font-size="22.222" fill="black" text-anchor="middle" font-weight="bold">Cota: Maximo | 60 barcos | 5 amarras | Factor: 5 | Barcos: 1–99 h</text>
+</svg>
