@@ -1,5 +1,6 @@
 #include "busqueda_local.hpp"
 #include "constructor_reduccion_amarras.hpp"
+#include "registro_constructores.hpp"
 #include "visualizacion.hpp"
 
 #include <fstream>
@@ -108,10 +109,47 @@ Datos leer_datos(const std::string& archivo_barcos = "ships.dat",
     return datos;
 }
 
-int main()
+int main(int argc, char** argv)
 {
     try
     {
+        ConfiguracionConstructor configuracion;
+        bool listar_constructores = false;
+        for (int i = 1; i < argc; ++i)
+        {
+            const std::string argumento = argv[i];
+            if (argumento == "--list-constructors")
+            {
+                listar_constructores = true;
+            }
+            else if (argumento == "--constructor")
+            {
+                if (i + 1 >= argc)
+                    throw std::invalid_argument(
+                        "--constructor requiere un nombre.");
+                configuracion.nombre = argv[++i];
+            }
+            else if (argumento.compare(0, 14, "--constructor=") == 0)
+            {
+                configuracion.nombre = argumento.substr(14);
+            }
+            else
+            {
+                throw std::invalid_argument(
+                    "Opcion desconocida '" + argumento
+                    + "'. Use --constructor NOMBRE o --list-constructors.");
+            }
+        }
+
+        const RegistroConstructores registro =
+            crear_registro_constructores_estandar();
+        if (listar_constructores)
+        {
+            for (const std::string& nombre : registro.disponibles())
+                std::cout << nombre << '\n';
+            return 0;
+        }
+
         // Leo los archivos
         Datos datos = leer_datos();
 
@@ -125,20 +163,18 @@ int main()
                 std::make_pair(barco.first, static_cast<double>(barco.second)));
         }
 
-        // Ejecuto todo el constructor
-        DiagnosticoConstruccion diagnostico;
-
-        PuertoPtr puerto = constructor_reduccion_amarras(
-            barcos_puerto,
-            datos.mareas,
-            datos.cant_amarras,
-            &diagnostico);
+        // Selecciono, ejecuto y valido el constructor por medio del registro.
+        const ResultadoEjecucionConstructor ejecucion = ejecutar_constructor(
+            registro, barcos_puerto, datos.mareas, datos.cant_amarras,
+            configuracion, "ships.dat/tides.dat");
+        PuertoPtr puerto = ejecucion.solucion;
+        const DiagnosticoConstruccion& diagnostico = ejecucion.diagnostico;
 
         // El constructor no pudo colocar todos los barcos.
         if (puerto == nullptr)
         {
             std::cerr << "\nNO SE PUDO POR FALTA DE MAREAS\n"
-                      << "  " << diagnostico.motivo << "\n"
+                      << "  " << ejecucion.error << "\n"
                       << diagnostico_mareas(barcos_puerto, datos.mareas)
                       << "\n\nNo se escribio visualizacion.svg"
                       << " (si habia uno de antes, quedo intacto)."
@@ -164,6 +200,17 @@ int main()
 
             return 3;
         }
+
+        // No se permite ejecutar relocate/swap si la validacion independiente
+        // encontro una inconsistencia.
+        if (!ejecucion.error.empty())
+        {
+            std::cerr << "\nSOLUCION INVALIDA\n  " << ejecucion.error
+                      << "\nNo se ejecuto relocate ni swap." << std::endl;
+            return 4;
+        }
+
+        std::cout << "Constructor: " << ejecucion.constructor << std::endl;
 
         puerto = busqueda_local(puerto);
 
